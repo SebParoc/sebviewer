@@ -132,7 +132,7 @@ binary frame as soon as it arrives, like the app.
 | `drop` | reset the TCP connection (SO_LINGER 0, close): no close frame, as a phone that vanishes |
 | `silence` | stop reading and writing, leave the TCP connection open (no pongs): a phone gone out of range |
 | `close` | a clean close with `code` and `reason` |
-| `sigint`, `wait_exit` | SIGINT to the host; wait for it to exit |
+| `sigint`, `signal`, `wait_exit` | SIGINT, or the signal `sig` (e.g. `TERM`), to the host; wait for it to exit |
 
 After the steps the harness closes the clients still open (1000, "bye"), waits for the call log to
 settle and sends SIGINT. Steps may carry an `id`, so that checks can name them.

@@ -349,6 +349,12 @@ scenario("shutdown_sigint", "Ctrl+C (SIGINT) with a client holding a key: the cl
          + [mark("sigint", unordered=True), {"do": "sigint"}, wait_close("a", timeout=8),
             {"do": "wait_exit", "timeout": 8}], tags=["phone"])
 
+scenario("shutdown_sigterm", "BUG: SIGTERM (systemctl --user stop, logout) kills the Python host at once: no "
+         "close frame, held keys are not released, the backend is not stopped; exit status -15.",
+         signin("a") + inputs("a", [{"t": "key", "k": "Shift_L", "d": True}])
+         + [{"do": "signal", "sig": "TERM"}, wait_close("a", timeout=8), {"do": "wait_exit", "timeout": 8}],
+         tags=["bug"])
+
 # ------------------------------------------------------------------ capture
 scenario("capture_dies_while_connected", "BUG: the capture dies (as after a suspend): connected clients get "
          "no message and no frames, the picture freezes, input still goes to the dead backend, nothing "

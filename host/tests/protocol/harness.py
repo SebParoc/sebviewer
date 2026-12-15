@@ -371,6 +371,8 @@ class Run:
             await asyncio.wait_for(c.done.wait(), 5)
         elif do == "sigint":
             self.proc.send_signal(signal.SIGINT)
+        elif do == "signal":
+            self.proc.send_signal(getattr(signal, "SIG" + st["sig"]))
         elif do == "wait_exit":
             deadline = time.monotonic() + st.get("timeout", 8)
             while self.proc.poll() is None and time.monotonic() < deadline:
