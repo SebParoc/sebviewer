@@ -18,8 +18,20 @@ Times are from `date` (Peru, -05).
 Ranked by what it is worth to the user; GOALS.md decides the order once it exists.
 - [ ] PROTOCOL.md + recordings of the old host with a fake backend (protocol-tester, running)
 - [ ] Capture path: PipeWire direct vs GStreamer, measured (rust-systems-engineer, running)
-- [ ] Security: browser page controls the PC via localhost (no Origin check); attacker on the Wi-Fi
-      (security-engineer, running)
+- [x] Security review (19:45, `out/security/threat-model.md`, probes in `out/security/probe/`). Measured on the
+      old host: a handshake with `Origin: http://example.invalid` or `null` gets 101 + hello (browser pages can
+      sign in); OkHttp 4.12 never sends Origin (RealWebSocket.kt:158-162, BridgeInterceptor.kt) → **rule: 403
+      for any handshake carrying `Origin` or `Sec-WebSocket-Origin`**. Also measured: 100,000 scroll steps block
+      Mutter 701 ms (+72 MB): scroll unbounded (server.py:364); 1.19 ms per typed char → a 1 MiB `text` types for
+      ~21 min and survives disconnect; `--install-service` drops `--require-pin` (main.py:61); damaged
+      config.json silently replaced (PIN + token lost); Fedora Workstation firewall zone lets 1025–65535 in.
+- [ ] New host sign-in (security R1–R4, R7, R8): Origin 403; scroll ±50, text ≤65,536 chars; queued input of a
+      client dropped on disconnect; pre-auth limits (10 s, 4 KiB, 32 pending/4 per addr, 8 clients, 1 MiB WS
+      limits); lockout per IPv4 / IPv6 /64, 5 → 30 s doubling to 15 min, global cap for never-seen addresses,
+      table ≤1,024; every refusal text contains "PIN" or "attempts" (the app's fatal test); config writes 0600 +
+      fsync + rename, unparsable config kept as `.bad-<time>`; service unit keeps the flags.
+- [ ] Owner's decision branch: PIN on by default (R6) + no-PIN only from private/link-local/Tailscale (R5).
+- [ ] Old host one-liner: `serve(..., origins=[None])` refuses browser origins (verified by the security probe).
 - [ ] Rust host core: server, sign-in, frames with ack window, input queue in order, clients, config, CLI,
       banner — replays every recording
 - [ ] Mutter backend in Rust; then portal; then X11
@@ -50,3 +62,4 @@ Ranked by what it is worth to the user; GOALS.md decides the order once it exist
 - 18:40 Round 0 started: 17 h 19 min left, pace even (2–3 agents).
 - 18:52 Started protocol-tester (PROTOCOL.md + recordings), rust-systems-engineer (capture spike), security-engineer (audit).
 - 19:02 The security audit was stopped by the model's safeguards (its brief asked for a working attack page). Refused = answered: no attack demo tonight. Restarted narrower and defensive: what OkHttp's handshake sends, a raw handshake with/without `Origin` against the old host as the before picture, and the sign-in hardening design for the new host.
+- 19:45 Security review back (see backlog). 19:47 Started remote-desktop-engineer on typing: first-key loss, dropped non-layout characters, layouts es/de/it, input design for the Rust host.
