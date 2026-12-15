@@ -28,8 +28,12 @@ Ranked by what it is worth to the user; GOALS.md decides the order once it exist
   - capture that dies while a phone is connected (suspend, share ended) is only restarted when a *new*
     client connects: the phone keeps a frozen picture and input goes nowhere (`server.py` `_handle` →
     `_ensure_backend` only at sign-in)
-  - text the layout can't type (emoji, maybe accents on a US layout): Mutter's `NotifyKeyboardKeysym` needs
-    a keycode for the keysym; `keys.keysym_for_char` sends `0x01000000|cp` — probably dropped
+  - **SHOWN 19:25: text loses characters on GNOME.** Through the old host's Mutter backend into
+    gnome-text-editor (US layout): "Señor café ñandú à è ü ß € — “quotes” 😀 日本" arrived as
+    "eor caf and quotes"; "Hello World ABC abc 123 !@#$%^&*()" as "ello World ABC…" (all else intact).
+    Two bugs: every character with no key on the layout is silently dropped (accents, ñ, €, quotes, emoji,
+    CJK), and the first key event of a session is lost. Pictures: `out/pictures/old-host-typing-*.jpg`.
+    Scripts: `out/scratch/text.sh`, `text.py`. For a Spanish Gboard user this loses text every day.
   - stream settings (`cfg`) are global: one phone on Data saver changes every client
   - the last frame of an earlier session is sent to a new client before a fresh one
 - [ ] Numbers old vs new: change→frame latency, idle and video CPU/RSS, start-up, slow and lossy link
