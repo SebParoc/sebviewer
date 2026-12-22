@@ -12,11 +12,14 @@ use tokio::sync::watch;
 
 mod auth;
 mod backend;
+mod claude;
 mod config;
 mod discovery;
 mod input;
 mod keys;
+mod link;
 mod logging;
+mod mcp;
 mod net;
 mod server;
 mod service;
@@ -67,6 +70,10 @@ struct Args {
     install_service: bool,
     #[arg(long)]
     uninstall_service: bool,
+    /// Give Claude this PC's screen, mouse and keyboard through the running host. For Claude Code:
+    /// claude mcp add --scope user sebviewer -- sebviewer-host --mcp
+    #[arg(long, verbatim_doc_comment)]
+    mcp: bool,
     #[arg(short, long)]
     verbose: bool,
     #[arg(long)]
@@ -150,6 +157,10 @@ fn run(args: &Args) -> Result<ExitCode> {
         println!("{VERSION}");
         return Ok(ExitCode::SUCCESS);
     }
+    if args.mcp {
+        mcp::run(args.port)?;
+        return Ok(ExitCode::SUCCESS);
+    }
     if args.pin.as_deref().is_some_and(|p| !valid_pin(p)) && !args.show_pin {
         eprintln!("PIN must be at least 4 digits");
         return Ok(ExitCode::from(2));
@@ -229,7 +240,12 @@ fn serve(args: &Args, pin: Option<String>) -> Result<ExitCode> {
             std::process::exit(130); // asked twice: don't wait for anything
         });
         log::info!("Listening on {}:{}", args.bind, args.port);
+        let for_claude = tokio::spawn(claude::serve(server.clone(), args.port));
         server.serve(listener, stop.subscribe()).await;
+        for_claude.abort();
+        if let Some(path) = claude::socket_path(args.port) {
+            let _ = std::fs::remove_file(path);
+        }
         anyhow::Ok(())
     })?;
     input.flush(Duration::from_secs(1));

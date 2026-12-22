@@ -20,6 +20,9 @@ struct Screen {
     fail_start: bool,
     animate: bool,
     drawn: Option<Arc<Frame>>,
+    /// A real picture instead of the plain one (`SEBVIEWER_FAKE_RAW`: BGRx, `width` x `height`). While
+    /// it is animated it scrolls, and its generation is the clock: 256 steps of 50 ms.
+    raw: Option<Vec<u8>>,
 }
 
 struct Shared {
@@ -34,16 +37,19 @@ pub struct FakeBackend(Arc<Shared>);
 impl FakeBackend {
     pub fn new() -> Result<FakeBackend> {
         let path = std::env::var_os("SEBVIEWER_FAKE_LOG").context("SEBVIEWER_FAKE_LOG is not set")?;
+        let raw = std::env::var_os("SEBVIEWER_FAKE_RAW").map(std::fs::read).transpose()?;
+        let size = if raw.is_some() { (1920, 1200) } else { (1600, 1000) };
         let shared = Arc::new(Shared {
             screen: Mutex::new(Screen {
-                width: 1600,
-                height: 1000,
+                width: size.0,
+                height: size.1,
                 generation: 0,
                 pointer: (0.0, 0.0),
                 alive: false,
                 fail_start: false,
                 animate: false,
                 drawn: None,
+                raw,
             }),
             log: Mutex::new(OpenOptions::new().create(true).append(true).open(path)?),
             began: Instant::now(),
@@ -109,7 +115,13 @@ impl Shared {
 
 fn draw(s: &Screen) -> Frame {
     let (w, h) = (s.width as usize, s.height as usize);
-    let mut data = [96, 64, 32, 255].repeat(w * h); // BGRx
+    let mut data = match &s.raw {
+        Some(raw) if raw.len() == w * h * 4 => {
+            let from = usize::from(s.generation) * 12 % h * w * 4;
+            [&raw[from..], &raw[..from]].concat()
+        }
+        _ => [96, 64, 32, 255].repeat(w * h), // BGRx
+    };
     let mut fill = |x0: usize, y0: usize, size: usize, colour: [u8; 4]| {
         for y in y0..(y0 + size).min(h) {
             for x in x0..(x0 + size).min(w) {
@@ -157,7 +169,8 @@ impl Backend for FakeBackend {
             return None;
         }
         if s.animate {
-            s.generation = s.generation.wrapping_add(1);
+            let clock = std::time::UNIX_EPOCH.elapsed().unwrap_or_default().as_millis() / 50;
+            s.generation = if s.raw.is_some() { clock as u8 } else { s.generation.wrapping_add(1) };
             s.drawn = None;
         }
         if s.drawn.is_none() {

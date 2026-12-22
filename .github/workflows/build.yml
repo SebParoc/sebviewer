@@ -58,3 +58,4 @@ jobs:
           pip install -q websockets Pillow zeroconf qrcode
           cargo build --release --locked --features fake --target-dir target/fake
           python tests/protocol/harness.py replay --set rust -j 4 --host target/fake/release/sebviewer-host --out "$RUNNER_TEMP/rust"
+          python tests/claude_tool.py target/fake/release/sebviewer-host

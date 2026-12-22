@@ -3,6 +3,17 @@
 The Rust host in `host/src/` speaks the same protocol. Where it differs on purpose, and why, is in
 [host/tests/protocol/README.md](host/tests/protocol/README.md#where-the-rust-host-differs-on-purpose).
 
+Since 0.10 the Rust host fits the pictures to the link (`host/src/link.rs`):
+
+- `cfg` is the most it sends. When acks show that the link is slower, pictures have a lower quality
+  or fewer pixels while the screen changes, and one better picture follows 1.2 s after the last change.
+- `auth` may have `"any_size": true`: this app keeps the user's zoom when a picture has another size
+  than the one before (same proportions, rounded to whole pixels). Without it the width changes
+  rarely: down once after 3 s of a link that is too slow, up at most every 20 s.
+- With a long round trip, up to 6 pictures are under way instead of 2.
+- A client that has acked before is waited for (up to 20 s) instead of getting more pictures after
+  3 s; one that never acks still gets two every 3 s.
+
 This pins down what the Python host in `host/sebviewer_host/` does on the wire, on the command line and
 on the LAN, so that another host (the Rust `sebviewer-host`) can be proven to answer the released phone
 app the same way. Everything here was read from the code at commit `a94b400` and, where a recording is

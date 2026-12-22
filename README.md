@@ -123,6 +123,29 @@ Clipboard sync is text only. It needs GNOME, a desktop with the Clipboard portal
 On GNOME every character can be typed: accents, ñ, €, emoji. On other desktops only those on the
 PC's keyboard layout (X11 has no such limit).
 
+### Slow connections
+
+The host measures how fast pictures reach the phone. When the link can't carry what you chose under
+*Quality*, it sends lighter pictures while the screen moves and a sharper one once it is still. It
+never sends more than you chose, so *Data saver* stays that small.
+
+### Claude on your PC
+
+Claude can look at the screen and use the mouse and keyboard through the running host, so you can
+write or dictate "close the video and open my notes" from your phone. In Claude Code on the PC:
+
+```
+claude mcp add --scope user sebviewer -- sebviewer-host --mcp
+```
+
+- Each time Claude looks, a picture of the whole screen goes to Anthropic, with whatever is open.
+- It is told to ask before it sends, buys, deletes, installs or closes unsaved work. That is an
+  instruction, not a lock: Claude Code's own permission prompts are the lock, so think before you
+  choose "always allow" for `act`.
+- Touching the screen in the app stops what Claude is doing. So does stopping the host.
+- It can't see or do anything while the PC is locked.
+- Only programs of your own user on the PC can reach it, never the network.
+
 ### Requirements (host)
 
 - PipeWire, which every current desktop has
@@ -146,7 +169,8 @@ APK and the host for x86-64 and ARM64 and attaches them to a GitHub release.
 WebSocket on port 7788. The client sends `{"t":"auth","pin":"…"}`, then JSON input events
 (`move`, `click`, `btn`, `scroll`, `key`, `text`, `cfg`) with pointer coordinates normalised to
 0..1. The host streams JPEG frames as binary messages and expects an `{"t":"ack"}` per frame
-(at most two frames in flight), which keeps latency low on slow links. All of it is in
+(two frames in flight, a few more on a link with a long round trip), which also tells it how much
+the link carries. All of it is in
 [PROTOCOL.md](PROTOCOL.md).
 
 ## License

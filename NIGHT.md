@@ -80,7 +80,11 @@ backlog, PROTOCOL.md and the recordings, and lives in `host/src/`.
 - Portal, on GNOME's own dialog: all but characters that aren't on the PC's layout; the portal has no way to
   send a layout. Not tried on a real KDE.
 - X11 in a nested Xwayland: all but the clipboard, which needs xclip or xsel (neither is on this PC).
-- Not done: PIN on by default (owner's decision), stream settings per phone, H.264, slow and lossy links measured.
+- Not done: PIN on by default (owner's decision), stream settings per phone, H.264, lossy links measured.
+- Slow links (netem, a scrolling 1920x1200 page in Sharp), pictures a second and how old they are, before and after:
+  290 KB/s with 0.4 s there and back 1.0 (1.1 s) -> 4.0 (0.5 s); 100 KB/s with 0.6 s 0.4 (4.0 s) -> 3.6 (0.6 s).
+  Making an old app's picture lighter at the same size (blurred, progressive) saves far less than fewer pixels.
+- One change on a still screen takes about 1.1 s at 0.4 s there and back: TCP starts slowly again after a pause.
 
 When the Rust host has proved itself on the real PC, these can go: `host/sebviewer_host/`, `host/pyproject.toml`,
 `host/tests/protocol/{launch_python_host,fake_backend}.py`.

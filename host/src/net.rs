@@ -72,6 +72,22 @@ fn parse_status(json: &[u8]) -> Option<Tailscale> {
     Some(Tailscale { ip: ip.into(), dns: dns.trim_end_matches('.').into() })
 }
 
+/// The shortest round trip the kernel has seen on this connection in the last minutes.
+pub fn round_trip(socket: std::os::fd::RawFd) -> std::time::Duration {
+    // SAFETY: an all-zero tcp_info is valid, and the kernel writes at most `len` bytes into it.
+    let micros = unsafe {
+        let mut info: libc::tcp_info = std::mem::zeroed();
+        let mut len = size_of::<libc::tcp_info>() as libc::socklen_t;
+        let to = (&raw mut info).cast();
+        match libc::getsockopt(socket, libc::IPPROTO_TCP, libc::TCP_INFO, to, &mut len) {
+            0 => info.tcpi_min_rtt,
+            _ => 0,
+        }
+    };
+    // all ones: not measured yet
+    std::time::Duration::from_micros(if micros > 10_000_000 { 0 } else { micros.into() })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

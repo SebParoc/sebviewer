@@ -2,7 +2,8 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::net::IpAddr;
-use std::sync::atomic::{AtomicU32, AtomicU64, Ordering::Relaxed};
+use std::os::fd::{AsRawFd, RawFd};
+use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering::Relaxed};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -22,11 +23,14 @@ use tokio_tungstenite::{WebSocketStream, accept_hdr_async_with_config};
 use crate::auth::{Lockout, pin_matches};
 use crate::backend::Backend;
 use crate::input::{Action, InputQueue, Owner};
-use crate::stream::{Pictures, Stream};
+use crate::link::Link;
+use crate::net;
+use crate::stream::{Pictures, Stream, Viewer};
 
-/// Pictures on their way to a phone; more would only queue up on a slow link.
-const MAX_UNACKED: u32 = 2;
+/// A client that never acknowledges pictures gets two of them this often.
 const ACK_TIMEOUT: Duration = Duration::from_secs(3);
+/// One that does is waited for: more pictures would only queue up behind the late ones.
+const LATE_ACK_TIMEOUT: Duration = Duration::from_secs(20);
 /// App versions up to 0.8.0 restart the fade of their "Connecting" overlay on every picture, and
 /// while it is there it swallows all touches. A gap after the first picture lets it finish.
 const FIRST_PICTURE_PAUSE: Duration = Duration::from_millis(350);
@@ -51,8 +55,10 @@ type Ws = WebSocketStream<TcpStream>;
 
 pub struct Server {
     backend: Arc<dyn Backend>,
-    stream: Arc<Stream>,
-    input: Arc<InputQueue>,
+    pub stream: Arc<Stream>,
+    pub input: Arc<InputQueue>,
+    /// How often a phone has moved, clicked or typed: Claude stops when the user takes over.
+    pub touches: AtomicU64,
     pin: Option<String>,
     hostname: String,
     lockout: Mutex<Lockout>,
@@ -89,6 +95,7 @@ impl Server {
             backend: backend.clone(),
             stream,
             input,
+            touches: AtomicU64::new(0),
             pin,
             hostname,
             lockout: Mutex::default(),
@@ -156,7 +163,7 @@ impl Server {
         self.backend.start()
     }
 
-    async fn ensure_capture_async(self: &Arc<Self>) -> anyhow::Result<()> {
+    pub async fn ensure_capture_async(self: &Arc<Self>) -> anyhow::Result<()> {
         let s = self.clone();
         tokio::task::spawn_blocking(move || s.ensure_capture()).await?
     }
@@ -235,13 +242,23 @@ impl Server {
         drop(pending);
         let name = auth.get("name").and_then(as_text).unwrap_or_else(|| "?".into());
         let name = name.chars().filter(|c| !c.is_control()).take(40).collect();
-        self.session(ws, name, ip, stop).await;
+        // newer apps say that they keep the user's zoom when the picture's size changes
+        let any_size = auth.get("any_size").is_some_and(truthy);
+        self.session(ws, name, ip, any_size, stop).await;
     }
 
     // ------------------------------------------------------------ session
-    async fn session(self: Arc<Self>, ws: Ws, name: String, ip: IpAddr, mut stop: watch::Receiver<bool>) {
+    async fn session(
+        self: Arc<Self>,
+        ws: Ws,
+        name: String,
+        ip: IpAddr,
+        any_size: bool,
+        mut stop: watch::Receiver<bool>,
+    ) {
         log::info!("{name} connected from {ip}");
         let began = Instant::now();
+        let socket = ws.get_ref().as_raw_fd(); // open for as long as `messages` is
         let (sink, mut messages) = ws.split();
         let (control, control_rx) = mpsc::channel(64);
         let (w, h) = self.backend.size();
@@ -250,17 +267,21 @@ impl Server {
         let id = self.next_id.fetch_add(1, Relaxed);
         self.clients.lock().unwrap().insert(id, control.clone());
         let (viewer, pictures) = self.stream.watch();
-        let flow = Arc::new(Flow::default());
+        let flow = Arc::new(Flow::new(any_size));
         let mut writer = tokio::spawn(write(sink, control_rx, pictures, flow.clone()));
         let mut client = Client {
             server: &self,
             control: &control,
             flow: &flow,
+            viewer: &viewer,
+            socket,
+            name: &name,
             owner: Arc::default(),
             held_buttons: BTreeSet::new(),
             held_keys: BTreeSet::new(),
             inputs: BTreeMap::new(),
             pings: false,
+            slow: false,
         };
 
         let mut heard = Instant::now();
@@ -311,6 +332,8 @@ impl Server {
         client.owner.leave();
         client.release_held();
         let inputs = std::mem::take(&mut client.inputs);
+        let slow = if client.slow { flow.link.lock().unwrap().speed() } else { None };
+        let slow = slow.map(|s| format!(", slow link of about {:.0} KB/s", s / 1024.0)).unwrap_or_default();
         let last = {
             let mut clients = self.clients.lock().unwrap();
             clients.remove(&id);
@@ -321,7 +344,7 @@ impl Server {
         }
         drop(viewer);
         log::info!(
-            "{name} disconnected after {:.0}s: frames sent {}, acked {}, ack timeouts {}, input {inputs:?}",
+            "{name} disconnected after {:.0}s: frames sent {}, acked {}, ack timeouts {}, input {inputs:?}{slow}",
             began.elapsed().as_secs_f64(),
             flow.sent.load(Relaxed),
             flow.acked.load(Relaxed),
@@ -418,13 +441,27 @@ async fn refuse(mut ws: Ws, why: Option<String>) {
 }
 
 // ---------------------------------------------------------------- pictures
-#[derive(Default)]
 struct Flow {
-    unacked: AtomicU32,
+    link: Mutex<Link>,
+    /// How many pictures may be under way.
+    window: AtomicUsize,
     ack: Notify,
     sent: AtomicU64,
     acked: AtomicU64,
     timeouts: AtomicU64,
+}
+
+impl Flow {
+    fn new(any_size: bool) -> Flow {
+        Flow {
+            link: Mutex::new(Link::new(any_size)),
+            window: AtomicUsize::new(2),
+            ack: Notify::new(),
+            sent: AtomicU64::new(0),
+            acked: AtomicU64::new(0),
+            timeouts: AtomicU64::new(0),
+        }
+    }
 }
 
 /// Sends the host's messages and the newest picture. A picture is chosen only once the phone is
@@ -440,8 +477,12 @@ async fn write(
     let mut pause: Option<tokio::time::Instant> = None;
     let mut last_sent = tokio::time::Instant::now();
     loop {
-        let full = flow.unacked.load(Relaxed) >= MAX_UNACKED;
-        let timer = if full { last_sent + ACK_TIMEOUT } else { pause.unwrap_or(last_sent) };
+        let (full, patience) = {
+            let link = flow.link.lock().unwrap();
+            let patience = if link.acks() { LATE_ACK_TIMEOUT } else { ACK_TIMEOUT };
+            (link.in_flight() >= flow.window.load(Relaxed), patience)
+        };
+        let timer = if full { last_sent + patience } else { pause.unwrap_or(last_sent) };
         let next = async {
             let newer = |p: &Option<Arc<_>>| p.as_ref().is_some_and(|p: &Arc<crate::stream::Picture>| p.seq > seq);
             pictures.wait_for(newer).await.ok().and_then(|p| p.clone())
@@ -458,7 +499,7 @@ async fn write(
             () = flow.ack.notified(), if full => {}
             () = sleep_until(timer), if full || pause.is_some() => {
                 if full {
-                    flow.unacked.store(0, Relaxed);
+                    flow.link.lock().unwrap().forget_in_flight();
                     flow.timeouts.fetch_add(1, Relaxed);
                 } else {
                     pause = None;
@@ -474,7 +515,7 @@ async fn write(
                     }
                 }
                 seq = p.seq;
-                flow.unacked.fetch_add(1, Relaxed);
+                flow.link.lock().unwrap().sent(p.jpeg.len(), p.size, Instant::now());
                 if sink.send(Message::Binary(p.jpeg.clone())).await.is_err() {
                     return sink;
                 }
@@ -492,11 +533,16 @@ struct Client<'a> {
     server: &'a Server,
     control: &'a mpsc::Sender<Message>,
     flow: &'a Flow,
+    viewer: &'a Viewer,
+    socket: RawFd,
+    name: &'a str,
     owner: Arc<Owner>,
     held_buttons: BTreeSet<i64>,
     held_keys: BTreeSet<String>,
     inputs: BTreeMap<&'static str, u64>,
     pings: bool,
+    /// Whether the link has ever been too slow for what the phone asked for.
+    slow: bool,
 }
 
 const KNOWN: &[&str] = &["move", "btn", "click", "scroll", "key", "text", "clip", "cfg"];
@@ -515,11 +561,14 @@ impl Client<'_> {
         if !matches!(t, "ack" | "ping") {
             let known = KNOWN.iter().find(|k| **k == t).copied().unwrap_or("other");
             *self.inputs.entry(known).or_default() += 1;
+            if !matches!(known, "cfg" | "clip" | "other") {
+                self.server.touches.fetch_add(1, Relaxed);
+            }
         }
         match t {
             "ack" => {
                 self.flow.acked.fetch_add(1, Relaxed);
-                let _ = self.flow.unacked.try_update(Relaxed, Relaxed, |n| n.checked_sub(1));
+                self.fit_to_link(true);
                 self.flow.ack.notify_one();
             }
             "ping" => {
@@ -605,10 +654,32 @@ impl Client<'_> {
                     stream.change(|s| s.max_width = w.clamp(320, 4096) as u32);
                 }
                 log::info!("stream settings: {:?}", stream.settings());
+                self.flow.link.lock().unwrap().start_over();
+                self.fit_to_link(false);
             }
             _ => {}
         }
         Ok(())
+    }
+
+    /// Makes the pictures as large as this phone's link can carry in time.
+    fn fit_to_link(&mut self, acked: bool) {
+        let (now, round_trip) = (Instant::now(), net::round_trip(self.socket));
+        let settings = self.server.stream.settings();
+        let ceiling = settings.size(self.server.backend.size().0);
+        let mut link = self.flow.link.lock().unwrap();
+        if acked {
+            link.acked(now, round_trip);
+        }
+        let limit = link.limit(ceiling, now);
+        self.flow.window.store(link.window(round_trip, settings.fps), Relaxed);
+        self.viewer.set_limit(limit);
+        if limit.moving != ceiling && !self.slow {
+            self.slow = true;
+            let speed = link.speed().unwrap_or_default() / 1024.0;
+            log::info!("the link to {} carries about {speed:.0} KB/s: sending lighter pictures", self.name);
+        }
+        log::debug!("link {:?} B/s, round trip {round_trip:?}, {limit:?}", link.speed().map(|s| s as u64));
     }
 
     fn push(&self, action: Action) {
