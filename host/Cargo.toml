@@ -1,0 +1,37 @@
+[package]
+name = "sebviewer-host"
+version = "0.9.0"
+edition = "2024"
+rust-version = "1.95"
+description = "SebViewer host: control this Linux PC from the SebViewer Android app"
+license = "MIT"
+repository = "https://github.com/SebParoc/sebviewer"
+publish = false
+
+[features]
+# A made-up screen and input sink for tests/protocol. Never part of a release.
+fake = []
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive", "env"] }
+fast_image_resize = { version = "6", features = ["rayon"] }
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+serde = "1"
+getrandom = "0.4"
+if-addrs = "0.16"
+libc = "0.2"
+log = { version = "0.4", features = ["std"] }
+mdns-sd = "0.23"
+pipewire = "0.10"
+rayon = "1"
+serde_json = { version = "1", features = ["preserve_order"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time", "sync", "signal", "io-util"] }
+tokio-tungstenite = "0.30"
+turbojpeg = { version = "1.6", default-features = false, features = ["cmake", "pkg-config", "require-simd"] }
+x11rb = { version = "0.13", features = ["xtest", "xfixes"] }
+zbus = { version = "6", default-features = false, features = ["tokio", "proxy"] }
+
+[profile.release]
+lto = "thin"
+strip = true

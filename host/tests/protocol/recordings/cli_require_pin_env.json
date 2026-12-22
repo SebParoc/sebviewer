@@ -1,0 +1,128 @@
+{
+ "name": "cli_require_pin_env",
+ "note": "SEBVIEWER_REQUIRE_PIN=1 does the same as --require-pin.",
+ "kind": "server",
+ "steps": [
+  {
+   "do": "connect",
+   "c": "a",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "auth",
+    "pin": "4321",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "text",
+   "t": "hello",
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  }
+ ],
+ "env": {
+  "SEBVIEWER_REQUIRE_PIN": "1"
+ },
+ "config": {
+  "pin": "4321"
+ },
+ "banner": true,
+ "recorded_with": {
+  "host": "launch_python_host.py",
+  "version": "0.1.0",
+  "hostname": "test-pc"
+ },
+ "observed": {
+  "ready": true,
+  "exit": 0,
+  "waits": [
+   {
+    "step": 2,
+    "ok": true
+   },
+   {
+    "step": 3,
+    "ok": true
+   }
+  ],
+  "clients": {
+   "a": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.154
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"hello\", \"w\": 1600, \"h\": 1000, \"name\": \"test-pc\", \"version\": \"0.1.0\"}",
+     "t": 0.1545
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"size\", \"w\": 1600, \"h\": 1000}",
+     "t": 0.1887
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 0,
+     "bytes": 16822,
+     "t": 0.1936
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "bye",
+     "t": 0.1963
+    }
+   ]
+  },
+  "backend": [
+   {
+    "call": "start"
+   },
+   {
+    "call": "release_all"
+   },
+   {
+    "call": "stop"
+   }
+  ],
+  "step_times": [
+   0.1522,
+   0.154,
+   0.1541,
+   0.1646
+  ],
+  "step_ends": [
+   0.154,
+   0.1541,
+   0.1646,
+   0.1958
+  ],
+  "banner": [
+   "========================================================",
+   "  SebViewer host <<VERSION>> on <<HOSTNAME>>",
+   "========================================================",
+   "  PIN : 4321",
+   "  Port: <<PORT>>",
+   "  On this network:",
+   "<<ADDRESSES>>",
+   "  Open the SebViewer app, pick this PC (or type an address) and connect.",
+   "========================================================"
+  ]
+ }
+}

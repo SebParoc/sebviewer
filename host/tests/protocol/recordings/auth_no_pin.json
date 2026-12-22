@@ -1,0 +1,273 @@
+{
+ "name": "auth_no_pin",
+ "note": "No PIN configured: any auth is accepted (pin ignored, name optional); hello, then size, then the first frame. Banner says no PIN.",
+ "kind": "server",
+ "steps": [
+  {
+   "do": "connect",
+   "c": "a",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "auth",
+    "pin": "",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "text",
+   "t": "hello",
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "connect",
+   "c": "b",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "b",
+   "json": {
+    "t": "auth"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "b",
+   "until": "text",
+   "t": "hello",
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "b",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "connect",
+   "c": "c",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "c",
+   "json": {
+    "t": "auth",
+    "pin": "999999",
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "c",
+   "until": "text",
+   "t": "hello",
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "c",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  }
+ ],
+ "banner": true,
+ "tags": [
+  "phone"
+ ],
+ "recorded_with": {
+  "host": "launch_python_host.py",
+  "version": "0.1.0",
+  "hostname": "test-pc"
+ },
+ "observed": {
+  "ready": true,
+  "exit": 0,
+  "waits": [
+   {
+    "step": 2,
+    "ok": true
+   },
+   {
+    "step": 3,
+    "ok": true
+   },
+   {
+    "step": 6,
+    "ok": true
+   },
+   {
+    "step": 7,
+    "ok": true
+   },
+   {
+    "step": 10,
+    "ok": true
+   },
+   {
+    "step": 11,
+    "ok": true
+   }
+  ],
+  "clients": {
+   "a": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.1708
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"hello\", \"w\": 1600, \"h\": 1000, \"name\": \"test-pc\", \"version\": \"0.1.0\"}",
+     "t": 0.1725
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"size\", \"w\": 1600, \"h\": 1000}",
+     "t": 0.2117
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 0,
+     "bytes": 16822,
+     "t": 0.2528
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "bye",
+     "t": 0.2797
+    }
+   ],
+   "b": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.2542
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"hello\", \"w\": 1600, \"h\": 1000, \"name\": \"test-pc\", \"version\": \"0.1.0\"}",
+     "t": 0.2545
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"size\", \"w\": 1600, \"h\": 1000}",
+     "t": 0.2546
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 0,
+     "bytes": 16822,
+     "t": 0.2637
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "bye",
+     "t": 0.28
+    }
+   ],
+   "c": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.2682
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"hello\", \"w\": 1600, \"h\": 1000, \"name\": \"test-pc\", \"version\": \"0.1.0\"}",
+     "t": 0.2686
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"size\", \"w\": 1600, \"h\": 1000}",
+     "t": 0.2687
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 0,
+     "bytes": 16822,
+     "t": 0.2741
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "bye",
+     "t": 0.2804
+    }
+   ]
+  },
+  "backend": [
+   {
+    "call": "start"
+   },
+   {
+    "call": "release_all"
+   },
+   {
+    "call": "stop"
+   }
+  ],
+  "step_times": [
+   0.166,
+   0.1708,
+   0.1709,
+   0.1826,
+   0.2529,
+   0.2542,
+   0.2542,
+   0.2654,
+   0.2654,
+   0.2682,
+   0.2683,
+   0.2793
+  ],
+  "step_ends": [
+   0.1708,
+   0.1709,
+   0.1826,
+   0.2529,
+   0.2542,
+   0.2542,
+   0.2654,
+   0.2654,
+   0.2682,
+   0.2683,
+   0.2793,
+   0.2793
+  ],
+  "banner": [
+   "========================================================",
+   "  SebViewer host <<VERSION>> on <<HOSTNAME>>",
+   "========================================================",
+   "  PIN : not required (run with --require-pin to enable)",
+   "  Port: <<PORT>>",
+   "  On this network:",
+   "<<ADDRESSES>>",
+   "  Open the SebViewer app, pick this PC (or type an address) and connect.",
+   "========================================================"
+  ]
+ }
+}

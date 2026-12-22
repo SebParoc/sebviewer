@@ -1,0 +1,203 @@
+{
+ "name": "capture_dies_while_connected",
+ "note": "BUG: the capture dies (as after a suspend): connected clients get no message and no frames, the picture freezes, input still goes to the dead backend, nothing restarts it while they stay.",
+ "kind": "server",
+ "steps": [
+  {
+   "do": "connect",
+   "c": "a",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "auth",
+    "pin": "",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "text",
+   "t": "hello",
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "ctl",
+   "cmd": {
+    "ctl": "die"
+   }
+  },
+  {
+   "do": "ctl",
+   "cmd": {
+    "ctl": "paint"
+   }
+  },
+  {
+   "do": "sleep",
+   "s": 1.5
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "key",
+    "k": "a"
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "ping",
+    "ts": 1
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "text",
+   "t": "pong",
+   "timeout": 5
+  },
+  {
+   "do": "sleep",
+   "s": 1.0
+  }
+ ],
+ "tags": [
+  "bug",
+  "phone"
+ ],
+ "recorded_with": {
+  "host": "launch_python_host.py",
+  "version": "0.1.0",
+  "hostname": "test-pc"
+ },
+ "observed": {
+  "ready": true,
+  "exit": 0,
+  "waits": [
+   {
+    "step": 2,
+    "ok": true
+   },
+   {
+    "step": 3,
+    "ok": true
+   },
+   {
+    "step": 10,
+    "ok": true
+   }
+  ],
+  "clients": {
+   "a": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.1553
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"hello\", \"w\": 1600, \"h\": 1000, \"name\": \"test-pc\", \"version\": \"0.1.0\"}",
+     "t": 0.156
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"size\", \"w\": 1600, \"h\": 1000}",
+     "t": 0.1916
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 0,
+     "bytes": 16822,
+     "t": 0.1947
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"pong\", \"ts\": 1}",
+     "t": 2.0723
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "bye",
+     "t": 3.0835
+    }
+   ]
+  },
+  "backend": [
+   {
+    "call": "start"
+   },
+   {
+    "ctl": "die",
+    "id": 1
+   },
+   {
+    "ctl": "paint",
+    "id": 2
+   },
+   {
+    "call": "key",
+    "down": true,
+    "name": "a"
+   },
+   {
+    "call": "key",
+    "down": false,
+    "name": "a"
+   },
+   {
+    "call": "release_all"
+   },
+   {
+    "call": "stop"
+   }
+  ],
+  "step_times": [
+   0.1525,
+   0.1553,
+   0.1555,
+   0.1662,
+   0.1969,
+   0.2073,
+   0.2178,
+   1.7194,
+   1.7197,
+   2.0717,
+   2.0718,
+   2.0824
+  ],
+  "step_ends": [
+   0.1553,
+   0.1555,
+   0.1662,
+   0.1969,
+   0.2073,
+   0.2178,
+   1.7194,
+   1.7197,
+   2.0717,
+   2.0718,
+   2.0824,
+   3.0827
+  ]
+ }
+}

@@ -1,0 +1,214 @@
+{
+ "name": "bad_messages_after_auth",
+ "note": "After sign-in, unknown types, non-objects, non-JSON and binary are ignored; the connection stays up (a ping still gets its pong).",
+ "kind": "server",
+ "steps": [
+  {
+   "do": "connect",
+   "c": "a",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "auth",
+    "pin": "",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "text",
+   "t": "hello",
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "nope",
+    "x": 1
+   }
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "x": 1
+   }
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "text": "[1,2]"
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "text": "\"str\""
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "text": "42"
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "text": "null"
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "text": "{"
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "binary_hex": "0001020304"
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "auth",
+    "pin": "x"
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "ping",
+    "ts": 7
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "text",
+   "t": "pong",
+   "timeout": 5
+  }
+ ],
+ "recorded_with": {
+  "host": "launch_python_host.py",
+  "version": "0.1.0",
+  "hostname": "test-pc"
+ },
+ "observed": {
+  "ready": true,
+  "exit": 0,
+  "waits": [
+   {
+    "step": 2,
+    "ok": true
+   },
+   {
+    "step": 3,
+    "ok": true
+   },
+   {
+    "step": 15,
+    "ok": true
+   }
+  ],
+  "clients": {
+   "a": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.2065
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"hello\", \"w\": 1600, \"h\": 1000, \"name\": \"test-pc\", \"version\": \"0.1.0\"}",
+     "t": 0.2072
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"size\", \"w\": 1600, \"h\": 1000}",
+     "t": 0.2482
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 0,
+     "bytes": 16822,
+     "t": 0.2555
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"pong\", \"ts\": 7}",
+     "t": 0.5623
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "bye",
+     "t": 0.5733
+    }
+   ]
+  },
+  "backend": [
+   {
+    "call": "start"
+   },
+   {
+    "call": "release_all"
+   },
+   {
+    "call": "stop"
+   }
+  ],
+  "step_times": [
+   0.2044,
+   0.2065,
+   0.2067,
+   0.2175,
+   0.2588,
+   0.259,
+   0.259,
+   0.2591,
+   0.2591,
+   0.2591,
+   0.2592,
+   0.2592,
+   0.2592,
+   0.2593,
+   0.5618,
+   0.5619
+  ],
+  "step_ends": [
+   0.2065,
+   0.2067,
+   0.2175,
+   0.2588,
+   0.259,
+   0.259,
+   0.2591,
+   0.2591,
+   0.2591,
+   0.2592,
+   0.2592,
+   0.2592,
+   0.2593,
+   0.5618,
+   0.5619,
+   0.5725
+  ]
+ }
+}

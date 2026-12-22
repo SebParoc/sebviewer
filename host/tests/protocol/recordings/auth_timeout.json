@@ -1,0 +1,79 @@
+{
+ "name": "auth_timeout",
+ "note": "A client that sends nothing is closed (1000) 10 s after the handshake.",
+ "kind": "server",
+ "steps": [
+  {
+   "do": "connect",
+   "c": "a",
+   "auto_ack": true,
+   "id": "open"
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "close",
+   "timeout": 15
+  }
+ ],
+ "slow": true,
+ "checks": [
+  {
+   "check": "since_step",
+   "step": "open",
+   "c": "a",
+   "event": [
+    "close",
+    0
+   ],
+   "min": 9.5,
+   "max": 10.8
+  }
+ ],
+ "recorded_with": {
+  "host": "launch_python_host.py",
+  "version": "0.1.0",
+  "hostname": "test-pc"
+ },
+ "observed": {
+  "ready": true,
+  "exit": 0,
+  "waits": [
+   {
+    "step": 1,
+    "ok": true
+   }
+  ],
+  "clients": {
+   "a": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.165
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "",
+     "t": 10.1736
+    }
+   ]
+  },
+  "backend": [
+   {
+    "call": "start"
+   },
+   {
+    "call": "stop"
+   }
+  ],
+  "step_times": [
+   0.1611,
+   0.1651
+  ],
+  "step_ends": [
+   0.1651,
+   10.1837
+  ]
+ }
+}

@@ -1,0 +1,307 @@
+{
+ "name": "capture_restart_fails",
+ "note": "If restarting the capture fails, that sign-in gets 'screen capture failed: <reason>' and a normal close; the next one tries again.",
+ "kind": "server",
+ "steps": [
+  {
+   "do": "connect",
+   "c": "a",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "auth",
+    "pin": "",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "text",
+   "t": "hello",
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "ctl",
+   "cmd": {
+    "ctl": "die"
+   }
+  },
+  {
+   "do": "ctl",
+   "cmd": {
+    "ctl": "fail_start",
+    "on": true
+   }
+  },
+  {
+   "do": "connect",
+   "c": "b",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "b",
+   "json": {
+    "t": "auth",
+    "pin": "",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "b",
+   "until": "close",
+   "timeout": 5
+  },
+  {
+   "do": "ctl",
+   "cmd": {
+    "ctl": "fail_start",
+    "on": false
+   }
+  },
+  {
+   "do": "connect",
+   "c": "c",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "c",
+   "json": {
+    "t": "auth",
+    "pin": "",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "c",
+   "until": "text",
+   "t": "hello",
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "c",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "sleep",
+   "s": 0.5
+  }
+ ],
+ "tags": [
+  "phone"
+ ],
+ "recorded_with": {
+  "host": "launch_python_host.py",
+  "version": "0.1.0",
+  "hostname": "test-pc"
+ },
+ "observed": {
+  "ready": true,
+  "exit": 0,
+  "waits": [
+   {
+    "step": 2,
+    "ok": true
+   },
+   {
+    "step": 3,
+    "ok": true
+   },
+   {
+    "step": 8,
+    "ok": true
+   },
+   {
+    "step": 12,
+    "ok": true
+   },
+   {
+    "step": 13,
+    "ok": true
+   },
+   {
+    "step": 14,
+    "ok": false
+   }
+  ],
+  "clients": {
+   "a": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.1536
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"hello\", \"w\": 1600, \"h\": 1000, \"name\": \"test-pc\", \"version\": \"0.1.0\"}",
+     "t": 0.1539
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"size\", \"w\": 1600, \"h\": 1000}",
+     "t": 0.1895
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 0,
+     "bytes": 16822,
+     "t": 0.1959
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "bye",
+     "t": 5.7931
+    }
+   ],
+   "b": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.2185
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"err\", \"msg\": \"screen capture failed: fake capture refused to start\"}",
+     "t": 0.2491
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "",
+     "t": 0.2497
+    }
+   ],
+   "c": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.2724
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"hello\", \"w\": 1600, \"h\": 1000, \"name\": \"test-pc\", \"version\": \"0.1.0\"}",
+     "t": 0.2734
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"size\", \"w\": 1600, \"h\": 1000}",
+     "t": 0.2735
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 0,
+     "bytes": 16822,
+     "t": 0.277
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "bye",
+     "t": 5.7936
+    }
+   ]
+  },
+  "backend": [
+   {
+    "call": "start"
+   },
+   {
+    "ctl": "die",
+    "id": 1
+   },
+   {
+    "ctl": "fail_start",
+    "id": 2,
+    "on": true
+   },
+   {
+    "call": "stop"
+   },
+   {
+    "call": "start"
+   },
+   {
+    "ctl": "fail_start",
+    "id": 3,
+    "on": false
+   },
+   {
+    "call": "stop"
+   },
+   {
+    "call": "start"
+   },
+   {
+    "call": "release_all"
+   },
+   {
+    "call": "stop"
+   }
+  ],
+  "step_times": [
+   0.1522,
+   0.1536,
+   0.1537,
+   0.1641,
+   0.1962,
+   0.2068,
+   0.2171,
+   0.2186,
+   0.2187,
+   0.2599,
+   0.2704,
+   0.2725,
+   0.2726,
+   0.2833,
+   0.2833,
+   5.292
+  ],
+  "step_ends": [
+   0.1536,
+   0.1537,
+   0.1641,
+   0.1962,
+   0.2068,
+   0.2171,
+   0.2186,
+   0.2187,
+   0.2599,
+   0.2704,
+   0.2725,
+   0.2726,
+   0.2833,
+   0.2833,
+   5.292,
+   5.7926
+  ]
+ }
+}

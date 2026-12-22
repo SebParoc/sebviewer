@@ -1,0 +1,258 @@
+{
+ "name": "clip_from_pc",
+ "note": "A PC clipboard change goes to every signed-in client as clip; with no client it is dropped, not kept for the next one.",
+ "kind": "server",
+ "steps": [
+  {
+   "do": "ctl",
+   "cmd": {
+    "ctl": "clipboard",
+    "text": "before anyone"
+   }
+  },
+  {
+   "do": "connect",
+   "c": "a",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "auth",
+    "pin": "",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "text",
+   "t": "hello",
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "connect",
+   "c": "b",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "b",
+   "json": {
+    "t": "auth",
+    "pin": "",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "b",
+   "until": "text",
+   "t": "hello",
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "b",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "ctl",
+   "cmd": {
+    "ctl": "clipboard",
+    "text": "from pc ñ 😀\nline 2"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "text",
+   "t": "clip",
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "b",
+   "until": "text",
+   "t": "clip",
+   "timeout": 5
+  },
+  {
+   "do": "sleep",
+   "s": 0.3
+  }
+ ],
+ "tags": [
+  "phone"
+ ],
+ "recorded_with": {
+  "host": "launch_python_host.py",
+  "version": "0.1.0",
+  "hostname": "test-pc"
+ },
+ "observed": {
+  "ready": true,
+  "exit": 0,
+  "waits": [
+   {
+    "step": 3,
+    "ok": true
+   },
+   {
+    "step": 4,
+    "ok": true
+   },
+   {
+    "step": 7,
+    "ok": true
+   },
+   {
+    "step": 8,
+    "ok": true
+   },
+   {
+    "step": 10,
+    "ok": true
+   },
+   {
+    "step": 11,
+    "ok": true
+   }
+  ],
+  "clients": {
+   "a": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.1664
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"hello\", \"w\": 1600, \"h\": 1000, \"name\": \"test-pc\", \"version\": \"0.1.0\"}",
+     "t": 0.1673
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"size\", \"w\": 1600, \"h\": 1000}",
+     "t": 0.2088
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 0,
+     "bytes": 16822,
+     "t": 0.2127
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"clip\", \"s\": \"from pc \\u00f1 \\ud83d\\ude00\\nline 2\"}",
+     "t": 0.2331
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "bye",
+     "t": 0.5455
+    }
+   ],
+   "b": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.2211
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"hello\", \"w\": 1600, \"h\": 1000, \"name\": \"test-pc\", \"version\": \"0.1.0\"}",
+     "t": 0.2217
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"size\", \"w\": 1600, \"h\": 1000}",
+     "t": 0.2218
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 0,
+     "bytes": 16822,
+     "t": 0.226
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"clip\", \"s\": \"from pc \\u00f1 \\ud83d\\ude00\\nline 2\"}",
+     "t": 0.2332
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "bye",
+     "t": 0.5465
+    }
+   ]
+  },
+  "backend": [
+   {
+    "call": "start"
+   },
+   {
+    "ctl": "clipboard",
+    "id": 1,
+    "text": "before anyone"
+   },
+   {
+    "ctl": "clipboard",
+    "id": 2,
+    "text": "from pc ñ 😀\nline 2"
+   },
+   {
+    "call": "release_all"
+   },
+   {
+    "call": "stop"
+   }
+  ],
+  "step_times": [
+   0.1534,
+   0.1641,
+   0.1664,
+   0.1666,
+   0.1776,
+   0.2191,
+   0.2211,
+   0.2213,
+   0.2323,
+   0.2323,
+   0.2435,
+   0.2435,
+   0.2435
+  ],
+  "step_ends": [
+   0.1641,
+   0.1664,
+   0.1666,
+   0.1776,
+   0.2191,
+   0.2211,
+   0.2213,
+   0.2323,
+   0.2323,
+   0.2435,
+   0.2435,
+   0.2435,
+   0.5439
+  ]
+ }
+}

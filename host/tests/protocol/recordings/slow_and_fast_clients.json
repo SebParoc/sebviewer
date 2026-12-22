@@ -1,0 +1,437 @@
+{
+ "name": "slow_and_fast_clients",
+ "note": "A slow client does not slow down a fast one.",
+ "kind": "server",
+ "steps": [
+  {
+   "do": "connect",
+   "c": "slow",
+   "auto_ack": false
+  },
+  {
+   "do": "send",
+   "c": "slow",
+   "json": {
+    "t": "auth",
+    "pin": "",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "slow",
+   "until": "text",
+   "t": "hello",
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "slow",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "connect",
+   "c": "fast",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "fast",
+   "json": {
+    "t": "auth",
+    "pin": "",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "fast",
+   "until": "text",
+   "t": "hello",
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "fast",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "send",
+   "c": "fast",
+   "json": {
+    "t": "cfg",
+    "fps": 10
+   }
+  },
+  {
+   "do": "ctl",
+   "cmd": {
+    "ctl": "animate",
+    "on": true
+   }
+  },
+  {
+   "do": "sleep",
+   "s": 2.5,
+   "id": "run"
+  },
+  {
+   "do": "ctl",
+   "cmd": {
+    "ctl": "animate",
+    "on": false
+   },
+   "id": "end"
+  }
+ ],
+ "frames": "presence",
+ "gens": false,
+ "checks": [
+  {
+   "check": "count",
+   "c": "fast",
+   "kind": "frame",
+   "from_step": "run",
+   "to_step": "end",
+   "min": 18,
+   "max": 27
+  },
+  {
+   "check": "count",
+   "c": "slow",
+   "kind": "frame",
+   "from_step": "run",
+   "to_step": "end",
+   "min": 0,
+   "max": 2
+  }
+ ],
+ "recorded_with": {
+  "host": "launch_python_host.py",
+  "version": "0.1.0",
+  "hostname": "test-pc"
+ },
+ "observed": {
+  "ready": true,
+  "exit": 0,
+  "waits": [
+   {
+    "step": 2,
+    "ok": true
+   },
+   {
+    "step": 3,
+    "ok": true
+   },
+   {
+    "step": 6,
+    "ok": true
+   },
+   {
+    "step": 7,
+    "ok": true
+   }
+  ],
+  "clients": {
+   "slow": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.1543
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"hello\", \"w\": 1600, \"h\": 1000, \"name\": \"test-pc\", \"version\": \"0.1.0\"}",
+     "t": 0.1548
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"size\", \"w\": 1600, \"h\": 1000}",
+     "t": 0.1925
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 0,
+     "bytes": 16822,
+     "t": 0.1969
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 3,
+     "bytes": 17119,
+     "t": 0.5487
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "bye",
+     "t": 2.7311
+    }
+   ],
+   "fast": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.1982
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"hello\", \"w\": 1600, \"h\": 1000, \"name\": \"test-pc\", \"version\": \"0.1.0\"}",
+     "t": 0.1986
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"size\", \"w\": 1600, \"h\": 1000}",
+     "t": 0.1986
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 0,
+     "bytes": 16822,
+     "t": 0.202
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 3,
+     "bytes": 17119,
+     "t": 0.5526
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 4,
+     "bytes": 17080,
+     "t": 0.6271
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 5,
+     "bytes": 17287,
+     "t": 0.7318
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 6,
+     "bytes": 17163,
+     "t": 0.8334
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 7,
+     "bytes": 17203,
+     "t": 0.9389
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 8,
+     "bytes": 17080,
+     "t": 1.0317
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 9,
+     "bytes": 17286,
+     "t": 1.1459
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 10,
+     "bytes": 17334,
+     "t": 1.2328
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 11,
+     "bytes": 17371,
+     "t": 1.3406
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 12,
+     "bytes": 17164,
+     "t": 1.4366
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 13,
+     "bytes": 17371,
+     "t": 1.5336
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 14,
+     "bytes": 17246,
+     "t": 1.6351
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 15,
+     "bytes": 17286,
+     "t": 1.7376
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 16,
+     "bytes": 17079,
+     "t": 1.8359
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 17,
+     "bytes": 17288,
+     "t": 1.9384
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 18,
+     "bytes": 17333,
+     "t": 2.0363
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 19,
+     "bytes": 17373,
+     "t": 2.1365
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 20,
+     "bytes": 17332,
+     "t": 2.2374
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 21,
+     "bytes": 17543,
+     "t": 2.3404
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 22,
+     "bytes": 17416,
+     "t": 2.4386
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 23,
+     "bytes": 17456,
+     "t": 2.5408
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 24,
+     "bytes": 17164,
+     "t": 2.6469
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "bye",
+     "t": 2.7314
+    }
+   ]
+  },
+  "backend": [
+   {
+    "call": "start"
+   },
+   {
+    "ctl": "animate",
+    "id": 1,
+    "on": true
+   },
+   {
+    "ctl": "animate",
+    "id": 2,
+    "on": false
+   },
+   {
+    "call": "release_all"
+   },
+   {
+    "call": "stop"
+   }
+  ],
+  "step_times": [
+   0.1523,
+   0.1543,
+   0.1543,
+   0.1649,
+   0.1969,
+   0.1982,
+   0.1983,
+   0.2093,
+   0.2093,
+   0.2095,
+   0.22,
+   2.7202
+  ],
+  "step_ends": [
+   0.1543,
+   0.1543,
+   0.1649,
+   0.1969,
+   0.1982,
+   0.1983,
+   0.2093,
+   0.2093,
+   0.2095,
+   0.22,
+   2.7202,
+   2.7306
+  ]
+ }
+}

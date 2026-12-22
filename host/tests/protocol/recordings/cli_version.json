@@ -1,0 +1,26 @@
+{
+ "name": "cli_version",
+ "note": "--version prints the version alone and exits 0.",
+ "kind": "cli",
+ "runs": [
+  {
+   "args": [
+    "--version"
+   ]
+  }
+ ],
+ "recorded_with": {
+  "host": "launch_python_host.py",
+  "version": "0.1.0",
+  "hostname": "test-pc"
+ },
+ "observed": {
+  "runs": [
+   {
+    "exit": 0,
+    "stdout": "<<VERSION>>\n",
+    "config": null
+   }
+  ]
+ }
+}
