@@ -1,49 +1,60 @@
 #!/usr/bin/env bash
-# Installs (or updates) sebviewer-host into ~/.local/share/sebviewer and puts
-# `sebviewer-host` on your PATH.  Usage:
+# Installs (or updates) sebviewer-host as ~/.local/bin/sebviewer-host.  Usage:
 #   curl -fsSL https://github.com/SebParoc/sebviewer/releases/latest/download/install-host.sh | bash
-# Set SEBVIEWER_VERSION=0.1.0 to pin a version.
+# Set SEBVIEWER_VERSION=0.9.0 to pin a version (0.9.0 or newer).
 set -euo pipefail
 
 REPO="${SEBVIEWER_REPO:-SebParoc/sebviewer}"
-DIR="${SEBVIEWER_DIR:-$HOME/.local/share/sebviewer}"
 BIN="$HOME/.local/bin"
+EXE="$BIN/sebviewer-host"
+OLD="${SEBVIEWER_DIR:-$HOME/.local/share/sebviewer}/venv"   # the Python host, up to 0.8
+UNIT="$HOME/.config/systemd/user/sebviewer-host.service"
 
 say() { printf '\033[1;36m%s\033[0m\n' "$*"; }
 die() { printf '\033[1;31m%s\033[0m\n' "$*" >&2; exit 1; }
 
-command -v python3 >/dev/null || die "python3 is required"
-python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)' || die "Python 3.10+ is required"
-
-SESSION="${XDG_SESSION_TYPE:-}"
-if [ "$SESSION" != "x11" ]; then
-  if ! python3 -c 'import gi; gi.require_version("Gst","1.0"); from gi.repository import Gst' 2>/dev/null \
-     || ! command -v gst-inspect-1.0 >/dev/null || ! gst-inspect-1.0 pipewiresrc >/dev/null 2>&1; then
-    say "Wayland support needs PyGObject + GStreamer + the PipeWire GStreamer plugin."
-    say "  Fedora:        sudo dnf install python3-gobject gstreamer1-plugins-base gstreamer1-plugins-good pipewire-gstreamer"
-    say "  Debian/Ubuntu: sudo apt install python3-gi gir1.2-gst-plugins-base-1.0 gir1.2-gst-plugins-bad-1.0 gstreamer1.0-plugins-good gstreamer1.0-pipewire"
-    say "  Arch:          sudo pacman -S python-gobject gst-plugins-base gst-plugins-good gst-plugin-pipewire"
-    say "Install those, then run this script again (or use X11 with: sebviewer-host --backend x11)."
-    [ -t 0 ] && { read -r -p "Continue anyway? [y/N] " a; [ "${a,,}" = y ] || exit 1; }
-  fi
-fi
-
+ARCH=$(uname -m)
+case "$ARCH" in x86_64|aarch64) ;; *) die "no build for $ARCH; build it from source: cargo install --path host" ;; esac
 if [ -n "${SEBVIEWER_VERSION:-}" ]; then
-  API="https://api.github.com/repos/$REPO/releases/tags/v$SEBVIEWER_VERSION"
+  URL="https://github.com/$REPO/releases/download/v$SEBVIEWER_VERSION"
 else
-  API="https://api.github.com/repos/$REPO/releases/latest"
+  URL="https://github.com/$REPO/releases/latest/download"
 fi
-say "Looking up release..."
-WHL=$(curl -fsSL "$API" | grep -o 'https://[^"]*\.whl' | head -1)
-[ -n "$WHL" ] || die "could not find a wheel in $API"
+FILE="sebviewer-host-linux-$ARCH"
 
-say "Installing into $DIR"
-mkdir -p "$DIR" "$BIN"
-[ -x "$DIR/venv/bin/python" ] || python3 -m venv --system-site-packages "$DIR/venv"
-EXTRA=""
-[ "$SESSION" = "x11" ] && EXTRA="[x11]"
-"$DIR/venv/bin/pip" install -q --upgrade "sebviewer-host${EXTRA} @ $WHL"
-ln -sf "$DIR/venv/bin/sebviewer-host" "$BIN/sebviewer-host"
+mkdir -p "$BIN"
+TMP=$(mktemp -d "$BIN/.sebviewer.XXXXXX")
+trap 'rm -rf "${TMP:?}"' EXIT
+say "Downloading $FILE"
+curl -fsSL -o "$TMP/$FILE" "$URL/$FILE"
+curl -fsSL -o "$TMP/$FILE.sha256" "$URL/$FILE.sha256"
+(cd "$TMP" && sha256sum --quiet -c "$FILE.sha256") || die "the download is damaged, try again"
+chmod 755 "$TMP/$FILE"
+if ! OUT=$("$TMP/$FILE" --version 2>&1); then
+  printf '%s\n' "$OUT" >&2
+  case "$OUT" in
+    *libpipewire*) die "PipeWire is missing. Fedora: pipewire-libs, Debian/Ubuntu: libpipewire-0.3-0t64, Arch: libpipewire" ;;
+    *GLIBC*) die "this Linux is too old for the ready-made build (it needs Ubuntu 24.04, Debian 13, Fedora 40 or newer)" ;;
+    *) die "the program doesn't start on this PC" ;;
+  esac
+fi
+mv -f "$TMP/$FILE" "$EXE"
+say "Installed sebviewer-host $OUT"
+
+# Autostart that still points to the Python host
+if [ -f "$UNIT" ] && grep -qF "$OLD/bin/sebviewer-host" "$UNIT"; then
+  sed -i "s|$OLD/bin/sebviewer-host|$EXE|" "$UNIT"
+  systemctl --user daemon-reload || true
+  say "Autostart now uses the new host"
+fi
+if systemctl --user is-active --quiet sebviewer-host.service 2>/dev/null; then
+  systemctl --user restart sebviewer-host.service
+  say "Restarted the running service"
+fi
+if [ -f "$OLD/pyvenv.cfg" ]; then
+  rm -rf "${OLD:?}"
+  say "Removed the old Python host (your PIN and settings stay)"
+fi
 
 mkdir -p "$HOME/.local/share/applications"
 cat > "$HOME/.local/share/applications/sebviewer-host.desktop" <<DESKTOP
@@ -51,7 +62,7 @@ cat > "$HOME/.local/share/applications/sebviewer-host.desktop" <<DESKTOP
 Type=Application
 Name=SebViewer Host
 Comment=Control this PC from the SebViewer Android app
-Exec=$BIN/sebviewer-host
+Exec=$EXE
 Terminal=true
 Categories=Network;RemoteAccess;
 DESKTOP

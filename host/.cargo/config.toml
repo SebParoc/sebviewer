@@ -1,0 +1,4 @@
+# Local builds use the system's libturbojpeg. Releases set TURBOJPEG_SOURCE=vendor and
+# TURBOJPEG_STATIC=1 (needs cmake and nasm), so the binary doesn't depend on it.
+[env]
+TURBOJPEG_SOURCE = "pkg-config"

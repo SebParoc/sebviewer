@@ -1,5 +1,8 @@
 # SebViewer host protocol (as the Python host 0.1.0 speaks it)
 
+The Rust host in `host/src/` speaks the same protocol. Where it differs on purpose, and why, is in
+[host/tests/protocol/README.md](host/tests/protocol/README.md#where-the-rust-host-differs-on-purpose).
+
 This pins down what the Python host in `host/sebviewer_host/` does on the wire, on the command line and
 on the LAN, so that another host (the Rust `sebviewer-host`) can be proven to answer the released phone
 app the same way. Everything here was read from the code at commit `a94b400` and, where a recording is

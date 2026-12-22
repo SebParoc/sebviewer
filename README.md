@@ -5,7 +5,7 @@ Control your Linux PC from your Android phone, TeamViewer-style. Two parts:
 | Part | What it is | Get it |
 |------|-----------|--------|
 | **Android app** | Shows the PC screen, sends taps, gestures and keyboard input | Download `SebViewer-x.y.z.apk` from the [latest release](https://github.com/SebParoc/sebviewer/releases/latest) |
-| **Linux host** | Python program that captures the screen and injects input (Wayland via desktop portal, or X11) | One-line installer below |
+| **Linux host** | One small program that captures the screen and carries out the input (GNOME, other Wayland desktops, X11) | One-line installer below |
 
 ## Quick start
 
@@ -18,15 +18,17 @@ sebviewer-host
 
 On GNOME the host uses Mutter's own remote desktop interface, so no dialog ever appears and the
 PC can be controlled unattended, even after a suspend. On other Wayland desktops the first start
-pops up the "share your screen" dialog: pick your monitor, press *Share*, and it is remembered.
+pops up the "share your screen" dialog: pick your monitor, allow remote interaction, press *Share*,
+and it is remembered.
 The host then prints something like:
 
 ```
   PIN : not required (run with --require-pin to enable)
   Port: 7788
-  Addresses:
+  On this network:
     192.168.1.79     (wlp87s0f0)
-    100.67.200.39    (tailscale0)  <- Tailscale, reachable from anywhere
+  From anywhere (phone needs the Tailscale app, same account):
+    100.67.200.39
 ```
 
 **On the phone**
@@ -96,7 +98,8 @@ Ctrl+V; the phone's clipboard is sent first if it has something new).
 
 ```
 sebviewer-host --help
-sebviewer-host --install-service     # start automatically at login (systemd user unit)
+sebviewer-host --install-service     # start automatically at login (systemd user unit), with the
+                                     # other options you give, e.g. --require-pin --fps 30
 sebviewer-host --require-pin         # ask the phone for a PIN (off by default)
 sebviewer-host --show-pin            # print the PIN, --new-pin rotates it
 sebviewer-host --reset-permissions   # ask the Wayland screen-share question again
@@ -105,35 +108,41 @@ sebviewer-host --fps 30 --quality 70 --max-width 1920
 ```
 
 Config lives in `~/.config/sebviewer/config.json` (PIN and the Wayland restore token).
-With `--require-pin`, five wrong PINs in a row lock that address out for 30 seconds. Without it,
-anyone who can reach the port controls the PC, so keep the host on a trusted LAN or Tailscale only.
+With `--require-pin`, five wrong PINs in a row lock that address out for 30 seconds, then longer
+each time. Without it, anyone who can reach the port controls the PC, so keep the host on a trusted
+LAN or Tailscale only. Web pages can't connect either way.
 
-Clipboard sync needs the desktop's Clipboard portal (GNOME 46+, recent KDE). Text only.
+Clipboard sync is text only. It needs GNOME, a desktop with the Clipboard portal (recent KDE), or
+`xclip` on X11 (there only from phone to PC). What a password manager copies stays on the PC.
+
+On GNOME every character can be typed: accents, ñ, €, emoji. On other desktops only those on the
+PC's keyboard layout (X11 has no such limit).
 
 ### Requirements (host)
 
-- Python 3.10+
-- Wayland: PyGObject, GStreamer and the PipeWire GStreamer plugin, plus a desktop that implements
-  the RemoteDesktop portal (GNOME, KDE Plasma, sway/wlroots with `xdg-desktop-portal-wlr`).
-  Fedora: `sudo dnf install python3-gobject gstreamer1-plugins-base gstreamer1-plugins-good pipewire-gstreamer`
-- X11: `pip install 'sebviewer-host[x11]'` (mss + pynput)
+- PipeWire, which every current desktop has
+- Wayland: GNOME, or a desktop with the RemoteDesktop portal (KDE Plasma)
+- The ready-made program runs on x86-64 and ARM64 with Fedora 40, Ubuntu 24.04, Debian 13 or newer.
+  Elsewhere build it with `cargo install --path host` (needs the PipeWire and libjpeg-turbo
+  3 headers, and clang)
 
 ## Development
 
 ```
-host/      Python package (sebviewer_host), `pip install -e host`
+host/      the Linux host, in Rust: `cargo build --release` (see host/README.md)
 android/   Gradle project, `gradle assembleRelease` (JDK 17, Android SDK 35)
 ```
 
 Releases are built by GitHub Actions: push a tag like `v0.2.0` and the workflow builds the signed
-APK and the Python wheel and attaches them to a GitHub release.
+APK and the host for x86-64 and ARM64 and attaches them to a GitHub release.
 
 ### Protocol
 
 WebSocket on port 7788. The client sends `{"t":"auth","pin":"…"}`, then JSON input events
 (`move`, `click`, `btn`, `scroll`, `key`, `text`, `cfg`) with pointer coordinates normalised to
 0..1. The host streams JPEG frames as binary messages and expects an `{"t":"ack"}` per frame
-(at most two frames in flight), which keeps latency low on slow links.
+(at most two frames in flight), which keeps latency low on slow links. All of it is in
+[PROTOCOL.md](PROTOCOL.md).
 
 ## License
 

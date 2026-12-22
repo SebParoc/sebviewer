@@ -17,3 +17,6 @@ host/dist/
 host/build/
 .venv/
 venv/
+
+# Rust
+host/target/
