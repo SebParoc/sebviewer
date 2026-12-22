@@ -1,0 +1,207 @@
+{
+ "name": "capture_restart_retried",
+ "note": "If that restart fails, it is tried again a little later.",
+ "kind": "server",
+ "steps": [
+  {
+   "do": "connect",
+   "c": "a",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "auth",
+    "pin": "",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "text",
+   "t": "hello",
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "ctl",
+   "cmd": {
+    "ctl": "die"
+   }
+  },
+  {
+   "do": "ctl",
+   "cmd": {
+    "ctl": "paint"
+   }
+  },
+  {
+   "do": "ctl",
+   "cmd": {
+    "ctl": "fail_start",
+    "on": true
+   }
+  },
+  {
+   "do": "sleep",
+   "s": 2.5
+  },
+  {
+   "do": "ctl",
+   "cmd": {
+    "ctl": "fail_start",
+    "on": false
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "frames",
+   "n": 1,
+   "timeout": 10
+  },
+  {
+   "do": "sleep",
+   "s": 0.5
+  }
+ ],
+ "recorded_with": {
+  "host": "sebviewer-host",
+  "version": "0.9.0",
+  "hostname": "test-pc"
+ },
+ "observed": {
+  "ready": true,
+  "exit": 0,
+  "waits": [
+   {
+    "step": 2,
+    "ok": true
+   },
+   {
+    "step": 3,
+    "ok": true
+   },
+   {
+    "step": 9,
+    "ok": true
+   }
+  ],
+  "clients": {
+   "a": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.0536
+    },
+    {
+     "k": "text",
+     "data": "{\"t\":\"hello\",\"w\":1600,\"h\":1000,\"name\":\"test-pc\",\"version\":\"0.9.0\"}",
+     "t": 0.054
+    },
+    {
+     "k": "text",
+     "data": "{\"t\":\"size\",\"w\":1600,\"h\":1000}",
+     "t": 0.0702
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 0,
+     "bytes": 16822,
+     "t": 0.0772
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 1,
+     "bytes": 17036,
+     "t": 5.0795
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "bye",
+     "t": 5.5806
+    }
+   ]
+  },
+  "backend": [
+   {
+    "call": "start"
+   },
+   {
+    "ctl": "die",
+    "id": 1
+   },
+   {
+    "ctl": "paint",
+    "id": 2
+   },
+   {
+    "ctl": "fail_start",
+    "on": true,
+    "id": 3
+   },
+   {
+    "call": "stop"
+   },
+   {
+    "call": "start"
+   },
+   {
+    "ctl": "fail_start",
+    "on": false,
+    "id": 4
+   },
+   {
+    "call": "stop"
+   },
+   {
+    "call": "start"
+   },
+   {
+    "call": "release_all"
+   },
+   {
+    "call": "stop"
+   }
+  ],
+  "step_times": [
+   0.0523,
+   0.0536,
+   0.0537,
+   0.0642,
+   0.0775,
+   0.0778,
+   0.0779,
+   0.078,
+   2.5803,
+   2.5807,
+   5.0797
+  ],
+  "step_ends": [
+   0.0536,
+   0.0537,
+   0.0642,
+   0.0775,
+   0.0778,
+   0.0779,
+   0.078,
+   2.5803,
+   2.5807,
+   5.0797,
+   5.5802
+  ]
+ }
+}

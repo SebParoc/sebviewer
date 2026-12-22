@@ -1,0 +1,84 @@
+{
+ "name": "auth_pin_nonascii",
+ "note": "A PIN with other characters is a wrong PIN like any other.",
+ "kind": "server",
+ "steps": [
+  {
+   "do": "connect",
+   "c": "a",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "auth",
+    "pin": "12é4",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "close",
+   "timeout": 5
+  }
+ ],
+ "args": [
+  "--pin",
+  "1234"
+ ],
+ "recorded_with": {
+  "host": "sebviewer-host",
+  "version": "0.9.0",
+  "hostname": "test-pc"
+ },
+ "observed": {
+  "ready": true,
+  "exit": 0,
+  "waits": [
+   {
+    "step": 2,
+    "ok": true
+   }
+  ],
+  "clients": {
+   "a": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.0268
+    },
+    {
+     "k": "text",
+     "data": "{\"t\":\"err\",\"msg\":\"wrong PIN\"}",
+     "t": 0.029
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "",
+     "t": 0.0297
+    }
+   ]
+  },
+  "backend": [
+   {
+    "call": "start"
+   },
+   {
+    "call": "stop"
+   }
+  ],
+  "step_times": [
+   0.0061,
+   0.0269,
+   0.0277
+  ],
+  "step_ends": [
+   0.0269,
+   0.0277,
+   0.0379
+  ]
+ }
+}

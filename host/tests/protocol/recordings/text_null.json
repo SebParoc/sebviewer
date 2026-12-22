@@ -1,0 +1,132 @@
+{
+ "name": "text_null",
+ "note": "BUG: text with s=null types the four letters 'None'.",
+ "kind": "server",
+ "steps": [
+  {
+   "do": "connect",
+   "c": "a",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "auth",
+    "pin": "",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "text",
+   "t": "hello",
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "text",
+    "s": null
+   }
+  },
+  {
+   "do": "settle"
+  }
+ ],
+ "tags": [
+  "bug"
+ ],
+ "recorded_with": {
+  "host": "launch_python_host.py",
+  "version": "0.1.0",
+  "hostname": "test-pc"
+ },
+ "observed": {
+  "ready": true,
+  "exit": 0,
+  "waits": [
+   {
+    "step": 2,
+    "ok": true
+   },
+   {
+    "step": 3,
+    "ok": true
+   }
+  ],
+  "clients": {
+   "a": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.2057
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"hello\", \"w\": 1600, \"h\": 1000, \"name\": \"test-pc\", \"version\": \"0.1.0\"}",
+     "t": 0.2064
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"size\", \"w\": 1600, \"h\": 1000}",
+     "t": 0.2498
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 0,
+     "bytes": 16822,
+     "t": 0.2563
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "bye",
+     "t": 0.6113
+    }
+   ]
+  },
+  "backend": [
+   {
+    "call": "start"
+   },
+   {
+    "call": "type_text",
+    "text": "None"
+   },
+   {
+    "call": "release_all"
+   },
+   {
+    "call": "stop"
+   }
+  ],
+  "step_times": [
+   0.2034,
+   0.2058,
+   0.2059,
+   0.2166,
+   0.2576,
+   0.2578
+  ],
+  "step_ends": [
+   0.2058,
+   0.2059,
+   0.2166,
+   0.2576,
+   0.2578,
+   0.6104
+  ]
+ }
+}

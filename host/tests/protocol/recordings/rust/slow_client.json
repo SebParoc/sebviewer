@@ -1,0 +1,251 @@
+{
+ "name": "slow_client",
+ "note": "A client that never acks gets 2 frames every 3 s, and they show the screen as it is then.",
+ "kind": "server",
+ "steps": [
+  {
+   "do": "connect",
+   "c": "a",
+   "auto_ack": false
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "auth",
+    "pin": "",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "text",
+   "t": "hello",
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "cfg",
+    "fps": 5
+   }
+  },
+  {
+   "do": "ctl",
+   "cmd": {
+    "ctl": "animate",
+    "on": true
+   }
+  },
+  {
+   "do": "sleep",
+   "s": 8.0
+  },
+  {
+   "do": "ctl",
+   "cmd": {
+    "ctl": "animate",
+    "on": false
+   },
+   "id": "end"
+  }
+ ],
+ "gens": false,
+ "checks": [
+  {
+   "check": "count",
+   "c": "a",
+   "kind": "frame",
+   "from_step": 0,
+   "to_step": "end",
+   "min": 6,
+   "max": 6
+  },
+  {
+   "check": "gap",
+   "c": "a",
+   "from": [
+    "frame",
+    1
+   ],
+   "to": [
+    "frame",
+    2
+   ],
+   "min": 2.9,
+   "max": 3.4
+  },
+  {
+   "check": "gap",
+   "c": "a",
+   "from": [
+    "frame",
+    2
+   ],
+   "to": [
+    "frame",
+    3
+   ],
+   "min": 0.0,
+   "max": 0.25
+  },
+  {
+   "check": "gen_delta",
+   "c": "a",
+   "a": 1,
+   "b": 2,
+   "min": 10,
+   "max": 20
+  },
+  {
+   "check": "gen_delta",
+   "c": "a",
+   "a": 2,
+   "b": 3,
+   "min": 0,
+   "max": 3
+  }
+ ],
+ "recorded_with": {
+  "host": "sebviewer-host",
+  "version": "0.9.0",
+  "hostname": "test-pc"
+ },
+ "observed": {
+  "ready": true,
+  "exit": 0,
+  "waits": [
+   {
+    "step": 2,
+    "ok": true
+   },
+   {
+    "step": 3,
+    "ok": true
+   }
+  ],
+  "clients": {
+   "a": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.0524
+    },
+    {
+     "k": "text",
+     "data": "{\"t\":\"hello\",\"w\":1600,\"h\":1000,\"name\":\"test-pc\",\"version\":\"0.9.0\"}",
+     "t": 0.0527
+    },
+    {
+     "k": "text",
+     "data": "{\"t\":\"size\",\"w\":1600,\"h\":1000}",
+     "t": 0.0625
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 0,
+     "bytes": 16822,
+     "t": 0.0674
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 2,
+     "bytes": 17078,
+     "t": 0.4192
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 17,
+     "bytes": 17288,
+     "t": 3.4184
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 18,
+     "bytes": 17333,
+     "t": 3.5136
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 33,
+     "bytes": 17288,
+     "t": 6.5159
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 34,
+     "bytes": 17332,
+     "t": 6.7201
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "bye",
+     "t": 8.0701
+    }
+   ]
+  },
+  "backend": [
+   {
+    "call": "start"
+   },
+   {
+    "ctl": "animate",
+    "on": true,
+    "id": 1
+   },
+   {
+    "ctl": "animate",
+    "on": false,
+    "id": 2
+   },
+   {
+    "call": "release_all"
+   },
+   {
+    "call": "stop"
+   }
+  ],
+  "step_times": [
+   0.0515,
+   0.0524,
+   0.0525,
+   0.0675,
+   0.0675,
+   0.0676,
+   0.0678,
+   8.0692
+  ],
+  "step_ends": [
+   0.0524,
+   0.0525,
+   0.0675,
+   0.0675,
+   0.0676,
+   0.0678,
+   8.0692,
+   8.0696
+  ]
+ }
+}

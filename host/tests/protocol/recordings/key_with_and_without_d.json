@@ -1,0 +1,426 @@
+{
+ "name": "key_with_and_without_d",
+ "note": "key without d: press and release; with d: that edge only (held keys are tracked); empty or missing k: nothing; any other name is passed to the backend as is.",
+ "kind": "server",
+ "steps": [
+  {
+   "do": "connect",
+   "c": "a",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "auth",
+    "pin": "",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "text",
+   "t": "hello",
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "key",
+    "k": "Return"
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "key",
+    "k": "a"
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "key",
+    "k": "Control_L",
+    "d": true
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "key",
+    "k": "c"
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "key",
+    "k": "Control_L",
+    "d": false
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "key",
+    "k": ""
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "key"
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "key",
+    "k": 5
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "key",
+    "k": "No_Such_Key"
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "key",
+    "k": "é"
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "key",
+    "k": "Shift_L",
+    "d": 0
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "key",
+    "k": "Alt_L",
+    "d": null
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "key",
+    "k": "XF86AudioRaiseVolume"
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "key",
+    "k": "F12"
+   }
+  },
+  {
+   "do": "settle"
+  }
+ ],
+ "tags": [
+  "phone"
+ ],
+ "recorded_with": {
+  "host": "launch_python_host.py",
+  "version": "0.1.0",
+  "hostname": "test-pc"
+ },
+ "observed": {
+  "ready": true,
+  "exit": 0,
+  "waits": [
+   {
+    "step": 2,
+    "ok": true
+   },
+   {
+    "step": 3,
+    "ok": true
+   }
+  ],
+  "clients": {
+   "a": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.1541
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"hello\", \"w\": 1600, \"h\": 1000, \"name\": \"test-pc\", \"version\": \"0.1.0\"}",
+     "t": 0.1547
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"size\", \"w\": 1600, \"h\": 1000}",
+     "t": 0.1984
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 0,
+     "bytes": 16822,
+     "t": 0.2012
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "bye",
+     "t": 5.0018
+    }
+   ]
+  },
+  "backend": [
+   {
+    "call": "start"
+   },
+   {
+    "call": "key",
+    "down": true,
+    "name": "Return"
+   },
+   {
+    "call": "key",
+    "down": false,
+    "name": "Return"
+   },
+   {
+    "call": "key",
+    "down": true,
+    "name": "a"
+   },
+   {
+    "call": "key",
+    "down": false,
+    "name": "a"
+   },
+   {
+    "call": "key",
+    "down": true,
+    "name": "Control_L"
+   },
+   {
+    "call": "key",
+    "down": true,
+    "name": "c"
+   },
+   {
+    "call": "key",
+    "down": false,
+    "name": "c"
+   },
+   {
+    "call": "key",
+    "down": false,
+    "name": "Control_L"
+   },
+   {
+    "call": "key",
+    "down": true,
+    "name": "5"
+   },
+   {
+    "call": "key",
+    "down": false,
+    "name": "5"
+   },
+   {
+    "call": "key",
+    "down": true,
+    "name": "No_Such_Key"
+   },
+   {
+    "call": "key",
+    "down": false,
+    "name": "No_Such_Key"
+   },
+   {
+    "call": "key",
+    "down": true,
+    "name": "é"
+   },
+   {
+    "call": "key",
+    "down": false,
+    "name": "é"
+   },
+   {
+    "call": "key",
+    "down": false,
+    "name": "Shift_L"
+   },
+   {
+    "call": "key",
+    "down": false,
+    "name": "Alt_L"
+   },
+   {
+    "call": "key",
+    "down": true,
+    "name": "XF86AudioRaiseVolume"
+   },
+   {
+    "call": "key",
+    "down": false,
+    "name": "XF86AudioRaiseVolume"
+   },
+   {
+    "call": "key",
+    "down": true,
+    "name": "F12"
+   },
+   {
+    "call": "key",
+    "down": false,
+    "name": "F12"
+   },
+   {
+    "call": "release_all"
+   },
+   {
+    "call": "stop"
+   }
+  ],
+  "step_times": [
+   0.1526,
+   0.1542,
+   0.1543,
+   0.1649,
+   0.2064,
+   0.2066,
+   0.5609,
+   0.5613,
+   0.9156,
+   0.9157,
+   1.2685,
+   1.2686,
+   1.622,
+   1.6223,
+   1.9747,
+   1.9748,
+   2.2761,
+   2.2762,
+   2.5779,
+   2.5783,
+   2.9308,
+   2.9309,
+   3.2835,
+   3.2839,
+   3.5867,
+   3.5869,
+   3.9396,
+   3.9402,
+   4.2931,
+   4.2939,
+   4.6471,
+   4.6474
+  ],
+  "step_ends": [
+   0.1542,
+   0.1543,
+   0.1649,
+   0.2064,
+   0.2066,
+   0.5609,
+   0.5613,
+   0.9156,
+   0.9157,
+   1.2685,
+   1.2686,
+   1.622,
+   1.6223,
+   1.9747,
+   1.9748,
+   2.2761,
+   2.2762,
+   2.5779,
+   2.5783,
+   2.9308,
+   2.9309,
+   3.2835,
+   3.2839,
+   3.5867,
+   3.5869,
+   3.9396,
+   3.9402,
+   4.2931,
+   4.2939,
+   4.6471,
+   4.6474,
+   5.0012
+  ]
+ }
+}

@@ -1,0 +1,183 @@
+{
+ "name": "message_over_1mib",
+ "note": "One byte more closes the connection (1009); held keys are released. The app sends a phone clipboard this big as one clip message.",
+ "kind": "server",
+ "steps": [
+  {
+   "do": "connect",
+   "c": "a",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "auth",
+    "pin": "",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "text",
+   "t": "hello",
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "key",
+    "k": "Shift_L",
+    "d": true
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "ctl",
+   "cmd": {
+    "ctl": "mark",
+    "label": "too big",
+    "unordered": true
+   }
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "fill": {
+    "prefix": "{\"t\":\"clip\",\"s\":\"",
+    "suffix": "\"}",
+    "total_bytes": 1048577
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "close",
+   "timeout": 5
+  },
+  {
+   "do": "settle"
+  }
+ ],
+ "tags": [
+  "phone"
+ ],
+ "recorded_with": {
+  "host": "launch_python_host.py",
+  "version": "0.1.0",
+  "hostname": "test-pc"
+ },
+ "observed": {
+  "ready": true,
+  "exit": 0,
+  "waits": [
+   {
+    "step": 2,
+    "ok": true
+   },
+   {
+    "step": 3,
+    "ok": true
+   },
+   {
+    "step": 8,
+    "ok": true
+   }
+  ],
+  "clients": {
+   "a": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.1539
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"hello\", \"w\": 1600, \"h\": 1000, \"name\": \"test-pc\", \"version\": \"0.1.0\"}",
+     "t": 0.1543
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"size\", \"w\": 1600, \"h\": 1000}",
+     "t": 0.1903
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 0,
+     "bytes": 16822,
+     "t": 0.194
+    },
+    {
+     "k": "close",
+     "code": 1009,
+     "reason": "frame with 1048577 bytes exceeds limit of 1048576 bytes",
+     "t": 0.5604
+    }
+   ]
+  },
+  "backend": [
+   {
+    "call": "start"
+   },
+   {
+    "call": "key",
+    "down": true,
+    "name": "Shift_L"
+   },
+   {
+    "ctl": "mark",
+    "id": 1,
+    "label": "too big",
+    "unordered": true
+   },
+   {
+    "call": "key",
+    "down": false,
+    "name": "Shift_L"
+   },
+   {
+    "call": "release_all"
+   },
+   {
+    "call": "stop"
+   }
+  ],
+  "step_times": [
+   0.1523,
+   0.1539,
+   0.154,
+   0.1644,
+   0.1952,
+   0.1953,
+   0.5487,
+   0.559,
+   0.5601,
+   0.5706
+  ],
+  "step_ends": [
+   0.1539,
+   0.154,
+   0.1644,
+   0.1952,
+   0.1953,
+   0.5487,
+   0.559,
+   0.5601,
+   0.5706,
+   0.879
+  ]
+ }
+}

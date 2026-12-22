@@ -1,0 +1,71 @@
+{
+ "name": "first_not_json",
+ "note": "A first message that is not JSON: closed (1000).",
+ "kind": "server",
+ "steps": [
+  {
+   "do": "connect",
+   "c": "a",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "text": "hello"
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "close",
+   "timeout": 5
+  }
+ ],
+ "recorded_with": {
+  "host": "launch_python_host.py",
+  "version": "0.1.0",
+  "hostname": "test-pc"
+ },
+ "observed": {
+  "ready": true,
+  "exit": 0,
+  "waits": [
+   {
+    "step": 2,
+    "ok": true
+   }
+  ],
+  "clients": {
+   "a": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.2275
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "",
+     "t": 0.2283
+    }
+   ]
+  },
+  "backend": [
+   {
+    "call": "start"
+   },
+   {
+    "call": "stop"
+   }
+  ],
+  "step_times": [
+   0.2173,
+   0.2275,
+   0.2276
+  ],
+  "step_ends": [
+   0.2275,
+   0.2276,
+   0.2451
+  ]
+ }
+}

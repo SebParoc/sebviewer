@@ -1,0 +1,427 @@
+{
+ "name": "two_clients",
+ "note": "Two clients share one capture and one set of settings: both get every frame; b's cfg changes a's frames too; a leaving doesn't stop b; release_all only when the last one leaves; settings outlive both.",
+ "kind": "server",
+ "steps": [
+  {
+   "do": "connect",
+   "c": "a",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "auth",
+    "pin": "",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "text",
+   "t": "hello",
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "connect",
+   "c": "b",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "b",
+   "json": {
+    "t": "auth",
+    "pin": "",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "b",
+   "until": "text",
+   "t": "hello",
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "b",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "ctl",
+   "cmd": {
+    "ctl": "paint"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "b",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "send",
+   "c": "b",
+   "json": {
+    "t": "cfg",
+    "w": 640
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "b",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "close",
+   "c": "a"
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "ctl",
+   "cmd": {
+    "ctl": "paint"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "b",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "close",
+   "c": "b"
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "connect",
+   "c": "c",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "c",
+   "json": {
+    "t": "auth",
+    "pin": "",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "c",
+   "until": "text",
+   "t": "hello",
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "c",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  }
+ ],
+ "tags": [
+  "phone"
+ ],
+ "recorded_with": {
+  "host": "launch_python_host.py",
+  "version": "0.1.0",
+  "hostname": "test-pc"
+ },
+ "observed": {
+  "ready": true,
+  "exit": 0,
+  "waits": [
+   {
+    "step": 2,
+    "ok": true
+   },
+   {
+    "step": 3,
+    "ok": true
+   },
+   {
+    "step": 6,
+    "ok": true
+   },
+   {
+    "step": 7,
+    "ok": true
+   },
+   {
+    "step": 9,
+    "ok": true
+   },
+   {
+    "step": 10,
+    "ok": true
+   },
+   {
+    "step": 12,
+    "ok": true
+   },
+   {
+    "step": 13,
+    "ok": true
+   },
+   {
+    "step": 17,
+    "ok": true
+   },
+   {
+    "step": 22,
+    "ok": true
+   },
+   {
+    "step": 23,
+    "ok": true
+   }
+  ],
+  "clients": {
+   "a": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.1577
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"hello\", \"w\": 1600, \"h\": 1000, \"name\": \"test-pc\", \"version\": \"0.1.0\"}",
+     "t": 0.1584
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"size\", \"w\": 1600, \"h\": 1000}",
+     "t": 0.1946
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 0,
+     "bytes": 16822,
+     "t": 0.1982
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 1,
+     "bytes": 17036,
+     "t": 0.5516
+    },
+    {
+     "k": "frame",
+     "w": 640,
+     "h": 400,
+     "gen": 1,
+     "bytes": 5125,
+     "t": 0.5754
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "",
+     "t": 0.581
+    }
+   ],
+   "b": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.2015
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"hello\", \"w\": 1600, \"h\": 1000, \"name\": \"test-pc\", \"version\": \"0.1.0\"}",
+     "t": 0.2023
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"size\", \"w\": 1600, \"h\": 1000}",
+     "t": 0.2024
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 0,
+     "bytes": 16822,
+     "t": 0.2096
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 1,
+     "bytes": 17036,
+     "t": 0.5576
+    },
+    {
+     "k": "frame",
+     "w": 640,
+     "h": 400,
+     "gen": 1,
+     "bytes": 5125,
+     "t": 0.5799
+    },
+    {
+     "k": "frame",
+     "w": 640,
+     "h": 400,
+     "gen": 2,
+     "bytes": 5150,
+     "t": 0.9284
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "",
+     "t": 0.9352
+    }
+   ],
+   "c": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 1.2901
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"hello\", \"w\": 1600, \"h\": 1000, \"name\": \"test-pc\", \"version\": \"0.1.0\"}",
+     "t": 1.2908
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"size\", \"w\": 1600, \"h\": 1000}",
+     "t": 1.291
+    },
+    {
+     "k": "frame",
+     "w": 640,
+     "h": 400,
+     "gen": 2,
+     "bytes": 5150,
+     "t": 1.2934
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "bye",
+     "t": 1.3013
+    }
+   ]
+  },
+  "backend": [
+   {
+    "call": "start"
+   },
+   {
+    "ctl": "paint",
+    "id": 1
+   },
+   {
+    "ctl": "paint",
+    "id": 2
+   },
+   {
+    "call": "release_all"
+   },
+   {
+    "call": "release_all"
+   },
+   {
+    "call": "stop"
+   }
+  ],
+  "step_times": [
+   0.1558,
+   0.1577,
+   0.1579,
+   0.1686,
+   0.1994,
+   0.2016,
+   0.2017,
+   0.2121,
+   0.2121,
+   0.2227,
+   0.5529,
+   0.5639,
+   0.564,
+   0.5802,
+   0.5802,
+   0.581,
+   0.8829,
+   0.8933,
+   0.9347,
+   0.9353,
+   1.2882,
+   1.2902,
+   1.2903,
+   1.3007
+  ],
+  "step_ends": [
+   0.1577,
+   0.1579,
+   0.1686,
+   0.1994,
+   0.2016,
+   0.2017,
+   0.2121,
+   0.2121,
+   0.2227,
+   0.5529,
+   0.5639,
+   0.564,
+   0.5802,
+   0.5802,
+   0.581,
+   0.8829,
+   0.8933,
+   0.9347,
+   0.9353,
+   1.2882,
+   1.2902,
+   1.2903,
+   1.3007,
+   1.3007
+  ]
+ }
+}

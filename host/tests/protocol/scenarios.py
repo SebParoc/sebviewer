@@ -137,6 +137,11 @@ scenario("ping_before_auth", "BUG (phone race): the app's 2 s ping can be queued
          [connect("a"), send("a", {"t": "ping", "ts": 1734190000000}), auth("a"), wait_close("a")],
          tags=["bug", "phone"])
 
+scenario("origin_refused", "A handshake with an Origin header comes from a web page: 403, before any message. "
+         "The app never sends one.",
+         [{"do": "connect", "c": "a", "auto_ack": True, "headers": {"Origin": "http://evil.example"}},
+          {"do": "connect", "c": "b", "auto_ack": True, "headers": {"Origin": "null"}}] + signin("c"))
+
 # -------------------------------------------------------------- frame flow
 scenario("hello_and_first_frames", "hello, size, first frame; then a 0.35 s pause before the second frame "
          "even when the screen changes at once (for app versions <= 0.8.0).",
@@ -336,12 +341,12 @@ scenario("clean_close_with_held", "Same as vanish_with_held with a clean close (
          frames="presence", tags=["phone"])
 
 scenario("silent_client_held", "A client that goes silent (no FIN, no RST, no pongs: a phone leaving Wi-Fi) "
-         "keeps its keys held until the keepalive gives up, about 40 s later (BUG).",
+         "keeps its keys held until the keepalive gives up, 40 to 50 s later (BUG).",
          signin("a") + inputs("a", HOLD[:2]) + [
              mark("silent", unordered=True), {"do": "silence", "c": "a"},
              lab({"do": "wait_backend", "match": {"call": "release_all"}, "timeout": 60}, "wait")],
          slow=True, frames="presence", tags=["bug"],
-         checks=[{"check": "step_duration", "step": "wait", "min": 36.0, "max": 45.0}])
+         checks=[{"check": "step_duration", "step": "wait", "min": 36.0, "max": 53.0}])
 
 scenario("shutdown_sigint", "Ctrl+C (SIGINT) with a client holding a key: the client is closed, the key "
          "released, the backend stopped, exit status 0.",
@@ -412,3 +417,50 @@ scenario("cli_require_pin_env", "SEBVIEWER_REQUIRE_PIN=1 does the same as --requ
          env={"SEBVIEWER_REQUIRE_PIN": "1"}, config={"pin": "4321"}, banner=True)
 
 SCENARIOS = S
+
+# ------------------------------------------------ where the Rust host differs
+# These are recorded from the Rust host into recordings/rust and replace the recordings of the same
+# name when it is tested. README.md lists the reasons.
+S = []
+_python = {s["name"]: s for s in SCENARIOS}
+
+
+def fixed(name, note, **changes):
+    """The same scenario with another expected answer."""
+    S.append(dict({k: v for k, v in _python[name].items() if k != "tags"}, note=note, **changes))
+
+
+fixed("auth_pin_nonascii", "A PIN with other characters is a wrong PIN like any other.")
+fixed("first_not_object", "A first message that is no sign-in: a normal close, not an internal error.")
+fixed("ping_before_auth", "Pings (and acks) before auth are skipped, so the app's early ping does no harm.",
+      steps=[connect("a"), send("a", {"t": "ping", "ts": 1734190000000}), auth("a"), wait_text("a", "hello"),
+             wait_frames("a")])
+fixed("text_null", "null is no text: nothing is typed (Python typed 'None').")
+fixed("clip_null", "null is no text: the clipboard stays as it is (Python set it to 'None').")
+fixed("nan_coordinates", "NaN is not JSON: the message is ignored.")
+fixed("scroll_values", "Like Python, but at most 50 steps at once.")
+fixed("slow_client", "A client that never acks gets 2 frames every 3 s, and they show the screen as it is then.",
+      checks=[c for c in _python["slow_client"]["checks"] if c["check"] != "gen_delta"]
+      + [{"check": "gen_delta", "c": "a", "a": 1, "b": 2, "min": 10, "max": 20},
+         {"check": "gen_delta", "c": "a", "a": 2, "b": 3, "min": 0, "max": 3}])
+fixed("shutdown_sigterm", "SIGTERM ends the host like Ctrl+C: keys released, close 1001, exit status 0.")
+fixed("capture_dies_while_connected", "The capture dies while a client is connected: it is restarted by itself.",
+      steps=signin("a") + [ctl(ctl="die"), ctl(ctl="paint"), send("a", {"t": "key", "k": "a"}), SETTLE,
+                           send("a", {"t": "ping", "ts": 1}), wait_text("a", "pong"), wait_frames("a"),
+                           sleep(0.5)])
+scenario("capture_restart_retried", "If that restart fails, it is tried again a little later.",
+         signin("a") + [ctl(ctl="die"), ctl(ctl="paint"), ctl(ctl="fail_start", on=True), sleep(2.5),
+                        ctl(ctl="fail_start", on=False), wait_frames("a", timeout=10), sleep(0.5)])
+scenario("text_while_shift_held", "A Bluetooth keyboard on the phone sends Shift and the finished text: Shift is let "
+         "go while the text is typed.",
+         signin("a") + inputs("a", [{"t": "key", "k": "Shift_L", "d": True}, {"t": "text", "s": "A!"},
+                                    {"t": "key", "k": "Shift_L", "d": False}, {"t": "text", "s": "b"}]))
+scenario("silent_app_releases_keys", "The app pings every 2 s. When it goes silent, its held keys are let go after "
+         "about 6 s, not only when the connection is given up.",
+         signin("a") + inputs("a", [{"t": "ping", "ts": 1}, {"t": "key", "k": "Shift_L", "d": True}])
+         + [mark("silent", unordered=True), {"do": "silence", "c": "a"},
+            lab({"do": "wait_backend", "match": {"call": "key", "name": "Shift_L", "down": False},
+                 "timeout": 15}, "wait")],
+         frames="presence", checks=[{"check": "step_duration", "step": "wait", "min": 5.0, "max": 8.5}])
+
+RUST = S

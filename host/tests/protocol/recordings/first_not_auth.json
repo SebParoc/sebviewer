@@ -1,0 +1,75 @@
+{
+ "name": "first_not_auth",
+ "note": "A first message that is valid JSON but not auth: closed (1000), nothing sent.",
+ "kind": "server",
+ "steps": [
+  {
+   "do": "connect",
+   "c": "a",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "move",
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "close",
+   "timeout": 5
+  }
+ ],
+ "recorded_with": {
+  "host": "launch_python_host.py",
+  "version": "0.1.0",
+  "hostname": "test-pc"
+ },
+ "observed": {
+  "ready": true,
+  "exit": 0,
+  "waits": [
+   {
+    "step": 2,
+    "ok": true
+   }
+  ],
+  "clients": {
+   "a": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.1663
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "",
+     "t": 0.1675
+    }
+   ]
+  },
+  "backend": [
+   {
+    "call": "start"
+   },
+   {
+    "call": "stop"
+   }
+  ],
+  "step_times": [
+   0.1635,
+   0.1663,
+   0.1665
+  ],
+  "step_ends": [
+   0.1663,
+   0.1665,
+   0.1777
+  ]
+ }
+}

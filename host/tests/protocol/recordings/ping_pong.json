@@ -1,0 +1,257 @@
+{
+ "name": "ping_pong",
+ "note": "ping is answered with pong echoing ts as given (any JSON value, null if missing).",
+ "kind": "server",
+ "steps": [
+  {
+   "do": "connect",
+   "c": "a",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "auth",
+    "pin": "",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "text",
+   "t": "hello",
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "ping",
+    "ts": 1734190000000
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "text",
+   "t": "pong",
+   "timeout": 5
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "ping"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "text",
+   "t": "pong",
+   "timeout": 5
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "ping",
+    "ts": "abc"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "text",
+   "t": "pong",
+   "timeout": 5
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "ping",
+    "ts": 1.5
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "text",
+   "t": "pong",
+   "timeout": 5
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "ping",
+    "ts": {
+     "a": [
+      1,
+      2
+     ]
+    }
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "text",
+   "t": "pong",
+   "timeout": 5
+  }
+ ],
+ "tags": [
+  "phone"
+ ],
+ "recorded_with": {
+  "host": "launch_python_host.py",
+  "version": "0.1.0",
+  "hostname": "test-pc"
+ },
+ "observed": {
+  "ready": true,
+  "exit": 0,
+  "waits": [
+   {
+    "step": 2,
+    "ok": true
+   },
+   {
+    "step": 3,
+    "ok": true
+   },
+   {
+    "step": 5,
+    "ok": true
+   },
+   {
+    "step": 7,
+    "ok": true
+   },
+   {
+    "step": 9,
+    "ok": true
+   },
+   {
+    "step": 11,
+    "ok": true
+   },
+   {
+    "step": 13,
+    "ok": true
+   }
+  ],
+  "clients": {
+   "a": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.1556
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"hello\", \"w\": 1600, \"h\": 1000, \"name\": \"test-pc\", \"version\": \"0.1.0\"}",
+     "t": 0.1561
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"size\", \"w\": 1600, \"h\": 1000}",
+     "t": 0.1997
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 0,
+     "bytes": 16822,
+     "t": 0.2034
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"pong\", \"ts\": 1734190000000}",
+     "t": 0.2082
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"pong\", \"ts\": null}",
+     "t": 0.2191
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"pong\", \"ts\": \"abc\"}",
+     "t": 0.2299
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"pong\", \"ts\": 1.5}",
+     "t": 0.2407
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"pong\", \"ts\": {\"a\": [1, 2]}}",
+     "t": 0.2514
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "bye",
+     "t": 0.2624
+    }
+   ]
+  },
+  "backend": [
+   {
+    "call": "start"
+   },
+   {
+    "call": "release_all"
+   },
+   {
+    "call": "stop"
+   }
+  ],
+  "step_times": [
+   0.1539,
+   0.1556,
+   0.1557,
+   0.1663,
+   0.2076,
+   0.2078,
+   0.2184,
+   0.2186,
+   0.2294,
+   0.2296,
+   0.2401,
+   0.2403,
+   0.2509,
+   0.2511
+  ],
+  "step_ends": [
+   0.1556,
+   0.1557,
+   0.1663,
+   0.2076,
+   0.2078,
+   0.2184,
+   0.2186,
+   0.2294,
+   0.2296,
+   0.2401,
+   0.2403,
+   0.2509,
+   0.2511,
+   0.2617
+  ]
+ }
+}

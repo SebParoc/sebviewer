@@ -1,0 +1,134 @@
+{
+ "name": "auth_pin_wrong",
+ "note": "Wrong PIN, and no pin field at all: err 'wrong PIN' then a normal close.",
+ "kind": "server",
+ "steps": [
+  {
+   "do": "connect",
+   "c": "a",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "auth",
+    "pin": "0000",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "close",
+   "timeout": 5
+  },
+  {
+   "do": "connect",
+   "c": "b",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "b",
+   "json": {
+    "t": "auth",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "b",
+   "until": "close",
+   "timeout": 5
+  }
+ ],
+ "args": [
+  "--pin",
+  "1234"
+ ],
+ "tags": [
+  "phone"
+ ],
+ "recorded_with": {
+  "host": "launch_python_host.py",
+  "version": "0.1.0",
+  "hostname": "test-pc"
+ },
+ "observed": {
+  "ready": true,
+  "exit": 0,
+  "waits": [
+   {
+    "step": 2,
+    "ok": true
+   },
+   {
+    "step": 5,
+    "ok": true
+   }
+  ],
+  "clients": {
+   "a": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.2257
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"err\", \"msg\": \"wrong PIN\"}",
+     "t": 0.2267
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "",
+     "t": 0.2285
+    }
+   ],
+   "b": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.2379
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"err\", \"msg\": \"wrong PIN\"}",
+     "t": 0.2383
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "",
+     "t": 0.2387
+    }
+   ]
+  },
+  "backend": [
+   {
+    "call": "start"
+   },
+   {
+    "call": "stop"
+   }
+  ],
+  "step_times": [
+   0.2175,
+   0.2257,
+   0.2263,
+   0.2367,
+   0.2379,
+   0.238
+  ],
+  "step_ends": [
+   0.2257,
+   0.2263,
+   0.2367,
+   0.2379,
+   0.238,
+   0.2488
+  ]
+ }
+}

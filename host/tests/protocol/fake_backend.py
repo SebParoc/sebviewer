@@ -49,7 +49,7 @@ class FakeBackend(Backend):
             self._log.write(line + "\n")
             self._log.flush()
 
-    def _call(self, name: str, **args) -> None:
+    def _call(self, name: str, /, **args) -> None:
         for k, v in args.items():  # JSON has no NaN/Infinity: log them as strings
             if isinstance(v, float) and not math.isfinite(v):
                 args[k] = "NaN" if math.isnan(v) else ("Infinity" if v > 0 else "-Infinity")

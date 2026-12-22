@@ -1,0 +1,164 @@
+{
+ "name": "shutdown_sigterm",
+ "note": "SIGTERM ends the host like Ctrl+C: keys released, close 1001, exit status 0.",
+ "kind": "server",
+ "steps": [
+  {
+   "do": "connect",
+   "c": "a",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "auth",
+    "pin": "",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "text",
+   "t": "hello",
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "key",
+    "k": "Shift_L",
+    "d": true
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "signal",
+   "sig": "TERM"
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "close",
+   "timeout": 8
+  },
+  {
+   "do": "wait_exit",
+   "timeout": 8
+  }
+ ],
+ "recorded_with": {
+  "host": "sebviewer-host",
+  "version": "0.9.0",
+  "hostname": "test-pc"
+ },
+ "observed": {
+  "ready": true,
+  "exit": 0,
+  "waits": [
+   {
+    "step": 2,
+    "ok": true
+   },
+   {
+    "step": 3,
+    "ok": true
+   },
+   {
+    "step": 7,
+    "ok": true
+   },
+   {
+    "step": 8,
+    "ok": true
+   }
+  ],
+  "clients": {
+   "a": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.0524
+    },
+    {
+     "k": "text",
+     "data": "{\"t\":\"hello\",\"w\":1600,\"h\":1000,\"name\":\"test-pc\",\"version\":\"0.9.0\"}",
+     "t": 0.0528
+    },
+    {
+     "k": "text",
+     "data": "{\"t\":\"size\",\"w\":1600,\"h\":1000}",
+     "t": 0.0632
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 0,
+     "bytes": 16822,
+     "t": 0.0684
+    },
+    {
+     "k": "close",
+     "code": 1001,
+     "reason": "",
+     "t": 3.378
+    }
+   ]
+  },
+  "backend": [
+   {
+    "call": "start"
+   },
+   {
+    "call": "key",
+    "name": "Shift_L",
+    "down": true
+   },
+   {
+    "call": "key",
+    "name": "Shift_L",
+    "down": false
+   },
+   {
+    "call": "release_all"
+   },
+   {
+    "call": "stop"
+   }
+  ],
+  "step_times": [
+   0.0514,
+   0.0524,
+   0.0525,
+   0.0629,
+   0.0736,
+   0.0737,
+   0.3757,
+   0.3757,
+   3.3881
+  ],
+  "step_ends": [
+   0.0524,
+   0.0525,
+   0.0629,
+   0.0736,
+   0.0737,
+   0.3757,
+   0.3757,
+   3.3881,
+   3.3881
+  ]
+ }
+}

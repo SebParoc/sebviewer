@@ -1,0 +1,288 @@
+{
+ "name": "cfg_bad_values",
+ "note": "cfg is applied field by field (fps, q, w) and stops at the first bad one: w after a bad fps or q is not applied. Strings that int()/float() accept work; true is 1.",
+ "kind": "server",
+ "steps": [
+  {
+   "do": "connect",
+   "c": "a",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "auth",
+    "pin": "",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "text",
+   "t": "hello",
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "cfg",
+    "fps": "abc",
+    "w": 640
+   }
+  },
+  {
+   "do": "sleep",
+   "s": 0.6
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "cfg",
+    "w": "640"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "cfg",
+    "q": "x",
+    "w": 800
+   }
+  },
+  {
+   "do": "sleep",
+   "s": 0.6
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "cfg",
+    "w": 640.9
+   }
+  },
+  {
+   "do": "sleep",
+   "s": 0.6
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "cfg",
+    "w": null
+   }
+  },
+  {
+   "do": "sleep",
+   "s": 0.6
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "cfg",
+    "w": true
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "text": "{\"t\":\"cfg\",\"fps\":NaN,\"w\":NaN}"
+  },
+  {
+   "do": "sleep",
+   "s": 0.6
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "cfg",
+    "w": 1280
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "sleep",
+   "s": 0.5
+  }
+ ],
+ "recorded_with": {
+  "host": "launch_python_host.py",
+  "version": "0.1.0",
+  "hostname": "test-pc"
+ },
+ "observed": {
+  "ready": true,
+  "exit": 0,
+  "waits": [
+   {
+    "step": 2,
+    "ok": true
+   },
+   {
+    "step": 3,
+    "ok": true
+   },
+   {
+    "step": 7,
+    "ok": true
+   },
+   {
+    "step": 15,
+    "ok": true
+   },
+   {
+    "step": 19,
+    "ok": true
+   }
+  ],
+  "clients": {
+   "a": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.2059
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"hello\", \"w\": 1600, \"h\": 1000, \"name\": \"test-pc\", \"version\": \"0.1.0\"}",
+     "t": 0.2064
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"size\", \"w\": 1600, \"h\": 1000}",
+     "t": 0.2387
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 0,
+     "bytes": 16822,
+     "t": 0.2453
+    },
+    {
+     "k": "frame",
+     "w": 640,
+     "h": 400,
+     "gen": 0,
+     "bytes": 5002,
+     "t": 0.8773
+    },
+    {
+     "k": "frame",
+     "w": 320,
+     "h": 200,
+     "gen": 0,
+     "bytes": 1892,
+     "t": 2.7009
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 0,
+     "bytes": 16822,
+     "t": 3.7671
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "bye",
+     "t": 4.269
+    }
+   ]
+  },
+  "backend": [
+   {
+    "call": "start"
+   },
+   {
+    "call": "release_all"
+   },
+   {
+    "call": "stop"
+   }
+  ],
+  "step_times": [
+   0.2038,
+   0.2059,
+   0.206,
+   0.2166,
+   0.2477,
+   0.2478,
+   0.8485,
+   0.8488,
+   0.8796,
+   0.8798,
+   1.4805,
+   1.4807,
+   2.0814,
+   2.0816,
+   2.6823,
+   2.6826,
+   2.7032,
+   2.7033,
+   3.3035,
+   3.3038,
+   3.7673
+  ],
+  "step_ends": [
+   0.2059,
+   0.206,
+   0.2166,
+   0.2477,
+   0.2478,
+   0.8485,
+   0.8488,
+   0.8796,
+   0.8798,
+   1.4805,
+   1.4807,
+   2.0814,
+   2.0816,
+   2.6823,
+   2.6826,
+   2.7032,
+   2.7033,
+   3.3035,
+   3.3038,
+   3.7673,
+   4.2679
+  ]
+ }
+}

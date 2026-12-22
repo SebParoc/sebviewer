@@ -1,0 +1,281 @@
+{
+ "name": "scroll_values",
+ "note": "Like Python, but at most 50 steps at once.",
+ "kind": "server",
+ "steps": [
+  {
+   "do": "connect",
+   "c": "a",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "auth",
+    "pin": "",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "text",
+   "t": "hello",
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "scroll",
+    "dx": 0,
+    "dy": 1
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "scroll",
+    "dx": -2,
+    "dy": 0
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "scroll"
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "scroll",
+    "dy": 1.7
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "scroll",
+    "dy": "3"
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "scroll",
+    "dy": "1.5"
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "scroll",
+    "dy": true
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "scroll",
+    "dy": null
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "scroll",
+    "dy": 1000000000000
+   }
+  },
+  {
+   "do": "settle"
+  }
+ ],
+ "recorded_with": {
+  "host": "sebviewer-host",
+  "version": "0.9.0",
+  "hostname": "test-pc"
+ },
+ "observed": {
+  "ready": true,
+  "exit": 0,
+  "waits": [
+   {
+    "step": 2,
+    "ok": true
+   },
+   {
+    "step": 3,
+    "ok": true
+   }
+  ],
+  "clients": {
+   "a": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.053
+    },
+    {
+     "k": "text",
+     "data": "{\"t\":\"hello\",\"w\":1600,\"h\":1000,\"name\":\"test-pc\",\"version\":\"0.9.0\"}",
+     "t": 0.0534
+    },
+    {
+     "k": "text",
+     "data": "{\"t\":\"size\",\"w\":1600,\"h\":1000}",
+     "t": 0.0658
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 0,
+     "bytes": 16822,
+     "t": 0.0701
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "bye",
+     "t": 3.0526
+    }
+   ]
+  },
+  "backend": [
+   {
+    "call": "start"
+   },
+   {
+    "call": "scroll",
+    "dx": 0,
+    "dy": 1
+   },
+   {
+    "call": "scroll",
+    "dx": -2,
+    "dy": 0
+   },
+   {
+    "call": "scroll",
+    "dx": 0,
+    "dy": 0
+   },
+   {
+    "call": "scroll",
+    "dx": 0,
+    "dy": 1
+   },
+   {
+    "call": "scroll",
+    "dx": 0,
+    "dy": 3
+   },
+   {
+    "call": "scroll",
+    "dx": 0,
+    "dy": 1
+   },
+   {
+    "call": "scroll",
+    "dx": 0,
+    "dy": 50
+   },
+   {
+    "call": "release_all"
+   },
+   {
+    "call": "stop"
+   }
+  ],
+  "step_times": [
+   0.052,
+   0.0531,
+   0.0531,
+   0.0636,
+   0.0742,
+   0.0743,
+   0.3759,
+   0.376,
+   0.7278,
+   0.728,
+   1.0807,
+   1.081,
+   1.3833,
+   1.3835,
+   1.7376,
+   1.7379,
+   2.0408,
+   2.041,
+   2.394,
+   2.3942,
+   2.697,
+   2.6972
+  ],
+  "step_ends": [
+   0.0531,
+   0.0531,
+   0.0636,
+   0.0742,
+   0.0743,
+   0.3759,
+   0.376,
+   0.7278,
+   0.728,
+   1.0807,
+   1.081,
+   1.3833,
+   1.3835,
+   1.7376,
+   1.7379,
+   2.0408,
+   2.041,
+   2.394,
+   2.3942,
+   2.6969,
+   2.6972,
+   3.052
+  ]
+ }
+}

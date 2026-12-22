@@ -1,0 +1,48 @@
+{
+ "name": "cli_new_pin",
+ "note": "--new-pin replaces the saved PIN and prints 'New PIN: <pin>'; other keys stay.",
+ "kind": "cli",
+ "runs": [
+  {
+   "args": [
+    "--new-pin"
+   ]
+  },
+  {
+   "args": [
+    "--show-pin"
+   ]
+  }
+ ],
+ "config": {
+  "pin": "111111",
+  "portal_restore_token": "tok"
+ },
+ "recorded_with": {
+  "host": "launch_python_host.py",
+  "version": "0.1.0",
+  "hostname": "test-pc"
+ },
+ "observed": {
+  "runs": [
+   {
+    "exit": 0,
+    "stdout": "New PIN: <<PIN1>>\n",
+    "config": {
+     "portal_restore_token": "tok",
+     "pin": "<<PIN1>>"
+    },
+    "config_mode": "0o600"
+   },
+   {
+    "exit": 0,
+    "stdout": "<<PIN1>>\n",
+    "config": {
+     "portal_restore_token": "tok",
+     "pin": "<<PIN1>>"
+    },
+    "config_mode": "0o600"
+   }
+  ]
+ }
+}

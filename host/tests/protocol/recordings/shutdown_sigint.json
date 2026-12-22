@@ -1,0 +1,182 @@
+{
+ "name": "shutdown_sigint",
+ "note": "Ctrl+C (SIGINT) with a client holding a key: the client is closed, the key released, the backend stopped, exit status 0.",
+ "kind": "server",
+ "steps": [
+  {
+   "do": "connect",
+   "c": "a",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "auth",
+    "pin": "",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "text",
+   "t": "hello",
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "key",
+    "k": "Shift_L",
+    "d": true
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "ctl",
+   "cmd": {
+    "ctl": "mark",
+    "label": "sigint",
+    "unordered": true
+   }
+  },
+  {
+   "do": "sigint"
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "close",
+   "timeout": 8
+  },
+  {
+   "do": "wait_exit",
+   "timeout": 8
+  }
+ ],
+ "tags": [
+  "phone"
+ ],
+ "recorded_with": {
+  "host": "launch_python_host.py",
+  "version": "0.1.0",
+  "hostname": "test-pc"
+ },
+ "observed": {
+  "ready": true,
+  "exit": 0,
+  "waits": [
+   {
+    "step": 2,
+    "ok": true
+   },
+   {
+    "step": 3,
+    "ok": true
+   },
+   {
+    "step": 8,
+    "ok": true
+   },
+   {
+    "step": 9,
+    "ok": true
+   }
+  ],
+  "clients": {
+   "a": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.2054
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"hello\", \"w\": 1600, \"h\": 1000, \"name\": \"test-pc\", \"version\": \"0.1.0\"}",
+     "t": 0.2064
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"size\", \"w\": 1600, \"h\": 1000}",
+     "t": 0.2406
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 0,
+     "bytes": 16822,
+     "t": 0.2439
+    },
+    {
+     "k": "close",
+     "code": 1001,
+     "reason": "",
+     "t": 0.6128
+    }
+   ]
+  },
+  "backend": [
+   {
+    "call": "start"
+   },
+   {
+    "call": "key",
+    "down": true,
+    "name": "Shift_L"
+   },
+   {
+    "ctl": "mark",
+    "id": 1,
+    "label": "sigint",
+    "unordered": true
+   },
+   {
+    "call": "key",
+    "down": false,
+    "name": "Shift_L"
+   },
+   {
+    "call": "release_all"
+   },
+   {
+    "call": "stop"
+   }
+  ],
+  "step_times": [
+   0.2038,
+   0.2054,
+   0.2056,
+   0.217,
+   0.2491,
+   0.2492,
+   0.6014,
+   0.6117,
+   0.6118,
+   0.6229
+  ],
+  "step_ends": [
+   0.2054,
+   0.2056,
+   0.217,
+   0.2491,
+   0.2492,
+   0.6014,
+   0.6117,
+   0.6118,
+   0.6229,
+   0.6732
+  ]
+ }
+}

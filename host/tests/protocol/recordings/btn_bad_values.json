@@ -1,0 +1,273 @@
+{
+ "name": "btn_bad_values",
+ "note": "Partial effects: btn with a bad b still moves; bad x moves nothing and presses nothing; d='false' presses (bool of a non-empty string); b=7 reaches the backend and is held.",
+ "kind": "server",
+ "steps": [
+  {
+   "do": "connect",
+   "c": "a",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "auth",
+    "pin": "",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "text",
+   "t": "hello",
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "btn",
+    "b": "x",
+    "d": true,
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "btn",
+    "b": 1,
+    "d": true,
+    "x": "abc",
+    "y": 0.5
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "btn",
+    "b": 1,
+    "d": "false"
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "btn",
+    "b": 7,
+    "d": true
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "click",
+    "b": 1,
+    "x": 0.6,
+    "y": 0.6,
+    "n": "x"
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "ctl",
+   "cmd": {
+    "ctl": "mark",
+    "label": "close",
+    "unordered": true
+   }
+  },
+  {
+   "do": "close",
+   "c": "a"
+  },
+  {
+   "do": "settle"
+  }
+ ],
+ "frames": "presence",
+ "tags": [
+  "bug"
+ ],
+ "recorded_with": {
+  "host": "launch_python_host.py",
+  "version": "0.1.0",
+  "hostname": "test-pc"
+ },
+ "observed": {
+  "ready": true,
+  "exit": 0,
+  "waits": [
+   {
+    "step": 2,
+    "ok": true
+   },
+   {
+    "step": 3,
+    "ok": true
+   }
+  ],
+  "clients": {
+   "a": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.1547
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"hello\", \"w\": 1600, \"h\": 1000, \"name\": \"test-pc\", \"version\": \"0.1.0\"}",
+     "t": 0.1552
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"size\", \"w\": 1600, \"h\": 1000}",
+     "t": 0.1893
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 0,
+     "bytes": 16822,
+     "t": 0.1955
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 0,
+     "bytes": 16845,
+     "t": 0.5431
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 0,
+     "bytes": 16845,
+     "t": 1.6006
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "",
+     "t": 1.9276
+    }
+   ]
+  },
+  "backend": [
+   {
+    "call": "start"
+   },
+   {
+    "call": "pointer_move",
+    "x": 799.5,
+    "y": 499.5
+   },
+   {
+    "b": 1,
+    "call": "pointer_button",
+    "down": true
+   },
+   {
+    "b": 7,
+    "call": "pointer_button",
+    "down": true
+   },
+   {
+    "call": "pointer_move",
+    "x": 959.4,
+    "y": 599.4
+   },
+   {
+    "ctl": "mark",
+    "id": 1,
+    "label": "close",
+    "unordered": true
+   },
+   {
+    "b": 1,
+    "call": "pointer_button",
+    "down": false
+   },
+   {
+    "b": 7,
+    "call": "pointer_button",
+    "down": false
+   },
+   {
+    "call": "release_all"
+   },
+   {
+    "call": "stop"
+   }
+  ],
+  "step_times": [
+   0.1533,
+   0.1547,
+   0.1548,
+   0.1656,
+   0.1968,
+   0.197,
+   0.5505,
+   0.5506,
+   0.8533,
+   0.8535,
+   1.2083,
+   1.2085,
+   1.5611,
+   1.5614,
+   1.9154,
+   1.9267,
+   1.9277
+  ],
+  "step_ends": [
+   0.1547,
+   0.1548,
+   0.1656,
+   0.1968,
+   0.197,
+   0.5505,
+   0.5506,
+   0.8533,
+   0.8535,
+   1.2083,
+   1.2085,
+   1.5611,
+   1.5614,
+   1.9154,
+   1.9267,
+   1.9277,
+   2.282
+  ]
+ }
+}

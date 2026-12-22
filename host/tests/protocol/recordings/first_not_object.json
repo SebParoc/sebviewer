@@ -1,0 +1,152 @@
+{
+ "name": "first_not_object",
+ "note": "BUG: a first message that is JSON but not an object ([1], \"auth\", 5, null) raises AttributeError in the handler: close 1011 (internal error) instead of a normal close.",
+ "kind": "server",
+ "steps": [
+  {
+   "do": "connect",
+   "c": "a",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "text": "[1]"
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "close",
+   "timeout": 5
+  },
+  {
+   "do": "connect",
+   "c": "b",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "b",
+   "text": "\"auth\""
+  },
+  {
+   "do": "wait",
+   "c": "b",
+   "until": "close",
+   "timeout": 5
+  },
+  {
+   "do": "connect",
+   "c": "c",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "c",
+   "text": "null"
+  },
+  {
+   "do": "wait",
+   "c": "c",
+   "until": "close",
+   "timeout": 5
+  }
+ ],
+ "tags": [
+  "bug"
+ ],
+ "recorded_with": {
+  "host": "launch_python_host.py",
+  "version": "0.1.0",
+  "hostname": "test-pc"
+ },
+ "observed": {
+  "ready": true,
+  "exit": 0,
+  "waits": [
+   {
+    "step": 2,
+    "ok": true
+   },
+   {
+    "step": 5,
+    "ok": true
+   },
+   {
+    "step": 8,
+    "ok": true
+   }
+  ],
+  "clients": {
+   "a": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.2172
+    },
+    {
+     "k": "close",
+     "code": 1011,
+     "reason": "",
+     "t": 0.2186
+    }
+   ],
+   "b": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.2346
+    },
+    {
+     "k": "close",
+     "code": 1011,
+     "reason": "",
+     "t": 0.2355
+    }
+   ],
+   "c": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.2475
+    },
+    {
+     "k": "close",
+     "code": 1011,
+     "reason": "",
+     "t": 0.2478
+    }
+   ]
+  },
+  "backend": [
+   {
+    "call": "start"
+   },
+   {
+    "call": "stop"
+   }
+  ],
+  "step_times": [
+   0.2155,
+   0.2173,
+   0.2176,
+   0.2291,
+   0.2346,
+   0.2347,
+   0.2459,
+   0.2475,
+   0.2476
+  ],
+  "step_ends": [
+   0.2173,
+   0.2176,
+   0.2291,
+   0.2346,
+   0.2347,
+   0.2459,
+   0.2475,
+   0.2476,
+   0.2579
+  ]
+ }
+}

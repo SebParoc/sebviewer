@@ -30,6 +30,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from websockets.asyncio.client import connect
@@ -37,6 +38,7 @@ from websockets.exceptions import ConnectionClosed
 
 HERE = Path(__file__).resolve().parent
 RECORDINGS = HERE / "recordings"
+TEST_PC = "test-pc"  # what recordings hold instead of the name of the PC that made them
 DEFAULT_HOST = f"{shlex.quote(sys.executable)} {shlex.quote(str(HERE / 'launch_python_host.py'))}"
 LONG = 1000  # strings longer than this are stored as {"len", "sha256"}
 HOSTNAME = socket.gethostname()
@@ -160,15 +162,16 @@ class Client:
         ev["t"] = round(self.run.now(), 4)
         self.events.append(ev)
 
-    async def open(self, port: int, auto_ack: bool) -> None:
+    async def open(self, port: int, auto_ack: bool, headers: dict | None = None) -> None:
         self.auto_ack = auto_ack
         try:
             self.ws = await connect(
                 f"ws://127.0.0.1:{port}/", compression="deflate", max_size=None, ping_interval=None,
                 open_timeout=5, close_timeout=3, user_agent_header="okhttp/4.12.0",
-                additional_headers={"Accept-Encoding": "gzip"})
+                additional_headers={"Accept-Encoding": "gzip", **(headers or {})})
         except Exception as exc:  # noqa: BLE001
-            self.add({"k": "refused", "error": type(exc).__name__})
+            status = getattr(getattr(exc, "response", None), "status_code", None)
+            self.add({"k": "refused", "error": type(exc).__name__, "status": status})
             self.done.set()
             return
         ext = self.ws.response.headers.get("Sec-WebSocket-Extensions")
@@ -316,7 +319,7 @@ class Run:
         c = self.clients.get(st.get("c", ""))
         if do == "connect":
             c = self.clients[st["c"]] = Client(self, st["c"])
-            await c.open(self.port, st.get("auto_ack", True))
+            await c.open(self.port, st.get("auto_ack", True), st.get("headers"))
         elif do == "tcp":
             with socket.create_connection(("127.0.0.1", self.port), timeout=2):
                 pass
@@ -484,6 +487,7 @@ def banner(stdout: str) -> list[str]:
             continue
         if skipping and ln.startswith("  Open the SebViewer app"):
             skipping = False
+        ln = re.sub(r"^  Port: \d+$", "  Port: <<PORT>>", ln)
         if not skipping:
             out.append(ln)
     return out
@@ -588,6 +592,8 @@ def canonical(sc: dict, obs: dict, ph: Placeholders) -> dict[str, list[str]]:
             elif k == "close":
                 reason = e["reason"] if e["code"] in (1000, 1001, None) else "*"
                 line = f"close code={e['code']} reason={json.dumps(reason)}"
+            elif k == "refused":
+                line = f"refused status={e.get('status')}"
             else:
                 line = k
             lines.append(line)
@@ -670,21 +676,30 @@ async def run_one(sc: dict, host_cmd, port, outdir, ph) -> dict:
     return await Run(sc, host_cmd, port, outdir, ph).execute()
 
 
-def free_port(base: int, count: int, start: int) -> int:
-    for k in range(count):
-        p = base + (start + k) % count
-        with socket.socket() as s:
-            try:
-                s.bind(("127.0.0.1", p))
-                return p
-            except OSError:
-                continue
-    raise SystemExit("no free port in range")
+def port_free(p: int) -> bool:
+    with socket.socket() as s:
+        try:
+            s.bind(("127.0.0.1", p))
+            return True
+        except OSError:
+            return False
 
 
-def load_recordings(names) -> list[dict]:
-    files = sorted(RECORDINGS.glob("*.json"))
-    recs = [json.loads(f.read_text()) for f in files]
+def neutral(v):
+    """The same value without the name of this PC: the recordings are public."""
+    if isinstance(v, str):
+        return TEST_PC if v == HOSTNAME else v.replace(json.dumps(HOSTNAME), json.dumps(TEST_PC))
+    if isinstance(v, dict):
+        return {k: neutral(x) for k, x in v.items()}
+    return [neutral(x) for x in v] if isinstance(v, list) else v
+
+
+def load_recordings(names, which: str) -> list[dict]:
+    """The Python host's recordings; for the Rust host, its own ones replace those of the same name."""
+    files = {f.name: f for f in RECORDINGS.glob("*.json")}
+    if which == "rust":
+        files.update({f.name: f for f in (RECORDINGS / "rust").glob("*.json")})
+    recs = [json.loads(f.read_text()) for _, f in sorted(files.items())]
     if names:
         recs = [r for r in recs if r["name"] in names]
     return recs
@@ -695,9 +710,12 @@ def main() -> int:
     ap.add_argument("mode", choices=["record", "replay", "show"])
     ap.add_argument("names", nargs="*")
     ap.add_argument("--host", default=DEFAULT_HOST, help="host command line (default: the Python host)")
+    ap.add_argument("--set", default="python", choices=["python", "rust"],
+                    help="rust: with recordings/rust, where the Rust host differs on purpose")
     ap.add_argument("--out", default=None, help="directory for run logs")
     ap.add_argument("--port-base", type=int, default=17800)
-    ap.add_argument("--ports", type=int, default=50)
+    ap.add_argument("--ports", type=int, default=100)
+    ap.add_argument("-j", "--jobs", type=int, default=8, help="scenarios run at the same time")
     ap.add_argument("--skip-slow", action="store_true")
     ap.add_argument("--skip", action="append", default=[], help="recording to leave out (repeatable)")
     args = ap.parse_args()
@@ -706,7 +724,7 @@ def main() -> int:
     out = Path(args.out) if args.out else Path(tempfile.mkdtemp(prefix="sebviewer-protocol-"))
 
     if args.mode == "show":
-        for rec in load_recordings(args.names):
+        for rec in load_recordings(args.names, args.set):
             if rec.get("kind") == "mdns":
                 continue
             rw = rec["recorded_with"]
@@ -721,25 +739,37 @@ def main() -> int:
     if args.mode == "record":
         sys.path.insert(0, str(HERE))
         import scenarios
-        todo = [s for s in scenarios.SCENARIOS if not args.names or s["name"] in args.names]
+        known = scenarios.SCENARIOS if args.set == "python" else scenarios.RUST
+        todo = [s for s in known if not args.names or s["name"] in args.names]
     else:
-        todo = load_recordings(args.names)
+        todo = load_recordings(args.names, args.set)
     todo = [s for s in todo if s["name"] not in args.skip and not (args.skip_slow and s.get("slow"))
             and s.get("kind") != "mdns"]  # reference data only, see mdns_reference.py
 
+    target = RECORDINGS if args.set == "python" else RECORDINGS / args.set
+    target.mkdir(parents=True, exist_ok=True)
     failed = 0
-    for n, sc in enumerate(todo):
-        port = free_port(args.port_base, args.ports, n)
+    ports = iter([p for p in range(args.port_base, args.port_base + args.ports) if port_free(p)])
+    jobs = []
+    for sc in todo:
+        port = next(ports, None)
+        if port is None:
+            raise SystemExit("not enough free ports in range: raise --ports")
+        jobs.append((sc, port))
+
+    def job(item):
+        sc, port = item
         t = time.monotonic()
-        obs = asyncio.run(run_one(sc, host_cmd, port, out / sc["name"], ph))
-        took = time.monotonic() - t
+        return sc, asyncio.run(run_one(sc, host_cmd, port, out / sc["name"], ph)), time.monotonic() - t
+
+    for sc, obs, took in ThreadPoolExecutor(max(1, args.jobs)).map(job, jobs):
         fails = run_checks(sc, obs)
         if args.mode == "record":
             rec = {k: v for k, v in sc.items()}
-            rec["recorded_with"] = {"host": shlex.join(host_cmd[-1:]), "version": version,
-                                    "hostname": HOSTNAME}
-            rec["observed"] = obs
-            (RECORDINGS / f"{sc['name']}.json").write_text(
+            rec["recorded_with"] = {"host": Path(host_cmd[-1]).name, "version": version,
+                                    "hostname": TEST_PC}
+            rec["observed"] = neutral(obs)
+            (target / f"{sc['name']}.json").write_text(
                 json.dumps(rec, indent=1, ensure_ascii=False) + "\n")
             status = "RECORDED" if not fails else "RECORDED-CHECKS-FAIL"
             diff = []

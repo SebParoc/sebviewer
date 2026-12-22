@@ -1,0 +1,50 @@
+{
+ "name": "cli_bad_pin",
+ "note": "A PIN shorter than 4 digits or not all digits: message on stderr, exit 2.",
+ "kind": "cli",
+ "runs": [
+  {
+   "args": [
+    "--pin",
+    "12"
+   ],
+   "stderr_has": [
+    "PIN must be at least 4 digits"
+   ]
+  },
+  {
+   "args": [
+    "--pin",
+    "12ab"
+   ],
+   "stderr_has": [
+    "PIN must be at least 4 digits"
+   ]
+  }
+ ],
+ "recorded_with": {
+  "host": "launch_python_host.py",
+  "version": "0.1.0",
+  "hostname": "test-pc"
+ },
+ "observed": {
+  "runs": [
+   {
+    "exit": 2,
+    "stdout": "",
+    "stderr_has": {
+     "PIN must be at least 4 digits": true
+    },
+    "config": null
+   },
+   {
+    "exit": 2,
+    "stdout": "",
+    "stderr_has": {
+     "PIN must be at least 4 digits": true
+    },
+    "config": null
+   }
+  ]
+ }
+}

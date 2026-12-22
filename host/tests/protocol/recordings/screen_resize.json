@@ -1,0 +1,328 @@
+{
+ "name": "screen_resize",
+ "note": "A screen size change: size (capture size) is sent before the next frame; pointer mapping and hello follow the new size.",
+ "kind": "server",
+ "steps": [
+  {
+   "do": "connect",
+   "c": "a",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "auth",
+    "pin": "",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "text",
+   "t": "hello",
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "ctl",
+   "cmd": {
+    "ctl": "resize",
+    "w": 1920,
+    "h": 1200
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "text",
+   "t": "size",
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "move",
+    "x": 1,
+    "y": 1
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "ctl",
+   "cmd": {
+    "ctl": "resize",
+    "w": 1000,
+    "h": 800
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "text",
+   "t": "size",
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "connect",
+   "c": "b",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "b",
+   "json": {
+    "t": "auth",
+    "pin": "",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "b",
+   "until": "text",
+   "t": "hello",
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "b",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  }
+ ],
+ "frames": "presence",
+ "tags": [
+  "phone"
+ ],
+ "recorded_with": {
+  "host": "launch_python_host.py",
+  "version": "0.1.0",
+  "hostname": "test-pc"
+ },
+ "observed": {
+  "ready": true,
+  "exit": 0,
+  "waits": [
+   {
+    "step": 2,
+    "ok": true
+   },
+   {
+    "step": 3,
+    "ok": true
+   },
+   {
+    "step": 5,
+    "ok": true
+   },
+   {
+    "step": 6,
+    "ok": true
+   },
+   {
+    "step": 10,
+    "ok": true
+   },
+   {
+    "step": 11,
+    "ok": true
+   },
+   {
+    "step": 14,
+    "ok": true
+   },
+   {
+    "step": 15,
+    "ok": true
+   }
+  ],
+  "clients": {
+   "a": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.1553
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"hello\", \"w\": 1600, \"h\": 1000, \"name\": \"test-pc\", \"version\": \"0.1.0\"}",
+     "t": 0.1557
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"size\", \"w\": 1600, \"h\": 1000}",
+     "t": 0.1887
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 0,
+     "bytes": 16822,
+     "t": 0.1922
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"size\", \"w\": 1920, \"h\": 1200}",
+     "t": 0.5398
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 0,
+     "bytes": 17401,
+     "t": 0.5436
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 0,
+     "bytes": 17374,
+     "t": 0.5901
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"size\", \"w\": 1000, \"h\": 800}",
+     "t": 0.9247
+    },
+    {
+     "k": "frame",
+     "w": 1000,
+     "h": 800,
+     "gen": 0,
+     "bytes": 14551,
+     "t": 0.9292
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "bye",
+     "t": 0.9422
+    }
+   ],
+   "b": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.9305
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"hello\", \"w\": 1000, \"h\": 800, \"name\": \"test-pc\", \"version\": \"0.1.0\"}",
+     "t": 0.9308
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"size\", \"w\": 1000, \"h\": 800}",
+     "t": 0.9309
+    },
+    {
+     "k": "frame",
+     "w": 1000,
+     "h": 800,
+     "gen": 0,
+     "bytes": 14551,
+     "t": 0.9335
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "bye",
+     "t": 0.9428
+    }
+   ]
+  },
+  "backend": [
+   {
+    "call": "start"
+   },
+   {
+    "ctl": "resize",
+    "h": 1200,
+    "id": 1,
+    "w": 1920
+   },
+   {
+    "call": "pointer_move",
+    "x": 1919.0,
+    "y": 1199.0
+   },
+   {
+    "ctl": "resize",
+    "h": 800,
+    "id": 2,
+    "w": 1000
+   },
+   {
+    "call": "release_all"
+   },
+   {
+    "call": "stop"
+   }
+  ],
+  "step_times": [
+   0.1527,
+   0.1553,
+   0.1554,
+   0.166,
+   0.1965,
+   0.2069,
+   0.5439,
+   0.5439,
+   0.5439,
+   0.8963,
+   0.9067,
+   0.9294,
+   0.9294,
+   0.9305,
+   0.9306,
+   0.9417
+  ],
+  "step_ends": [
+   0.1553,
+   0.1554,
+   0.166,
+   0.1965,
+   0.2069,
+   0.5439,
+   0.5439,
+   0.5439,
+   0.8963,
+   0.9067,
+   0.9294,
+   0.9294,
+   0.9305,
+   0.9306,
+   0.9417,
+   0.9417
+  ]
+ }
+}

@@ -1,0 +1,176 @@
+{
+ "name": "cli_require_pin_config",
+ "note": "--require-pin uses the PIN saved in config.json (a JSON number works).",
+ "kind": "server",
+ "steps": [
+  {
+   "do": "connect",
+   "c": "a",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "auth",
+    "pin": "4321",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "text",
+   "t": "hello",
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "connect",
+   "c": "b",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "b",
+   "json": {
+    "t": "auth",
+    "pin": "1234",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "b",
+   "until": "close",
+   "timeout": 5
+  }
+ ],
+ "args": [
+  "--require-pin"
+ ],
+ "config": {
+  "pin": 4321
+ },
+ "banner": true,
+ "recorded_with": {
+  "host": "launch_python_host.py",
+  "version": "0.1.0",
+  "hostname": "test-pc"
+ },
+ "observed": {
+  "ready": true,
+  "exit": 0,
+  "waits": [
+   {
+    "step": 2,
+    "ok": true
+   },
+   {
+    "step": 3,
+    "ok": true
+   },
+   {
+    "step": 6,
+    "ok": true
+   }
+  ],
+  "clients": {
+   "a": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.1566
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"hello\", \"w\": 1600, \"h\": 1000, \"name\": \"test-pc\", \"version\": \"0.1.0\"}",
+     "t": 0.1576
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"size\", \"w\": 1600, \"h\": 1000}",
+     "t": 0.1927
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 0,
+     "bytes": 16822,
+     "t": 0.1961
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "bye",
+     "t": 0.2126
+    }
+   ],
+   "b": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.2008
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"err\", \"msg\": \"wrong PIN\"}",
+     "t": 0.2015
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "",
+     "t": 0.2019
+    }
+   ]
+  },
+  "backend": [
+   {
+    "call": "start"
+   },
+   {
+    "call": "release_all"
+   },
+   {
+    "call": "stop"
+   }
+  ],
+  "step_times": [
+   0.1532,
+   0.1566,
+   0.1568,
+   0.1678,
+   0.1984,
+   0.2008,
+   0.2009
+  ],
+  "step_ends": [
+   0.1566,
+   0.1568,
+   0.1678,
+   0.1984,
+   0.2008,
+   0.2009,
+   0.212
+  ],
+  "banner": [
+   "========================================================",
+   "  SebViewer host <<VERSION>> on <<HOSTNAME>>",
+   "========================================================",
+   "  PIN : 4321",
+   "  Port: <<PORT>>",
+   "  On this network:",
+   "<<ADDRESSES>>",
+   "  Open the SebViewer app, pick this PC (or type an address) and connect.",
+   "========================================================"
+  ]
+ }
+}

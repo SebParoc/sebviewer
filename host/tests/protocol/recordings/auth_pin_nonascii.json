@@ -1,0 +1,82 @@
+{
+ "name": "auth_pin_nonascii",
+ "note": "BUG: a non-ASCII PIN makes hmac.compare_digest raise; the handler dies, the client gets close 1011 and no 'wrong PIN', and the failure is not counted for lockout.",
+ "kind": "server",
+ "steps": [
+  {
+   "do": "connect",
+   "c": "a",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "auth",
+    "pin": "12é4",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "close",
+   "timeout": 5
+  }
+ ],
+ "args": [
+  "--pin",
+  "1234"
+ ],
+ "tags": [
+  "bug"
+ ],
+ "recorded_with": {
+  "host": "launch_python_host.py",
+  "version": "0.1.0",
+  "hostname": "test-pc"
+ },
+ "observed": {
+  "ready": true,
+  "exit": 0,
+  "waits": [
+   {
+    "step": 2,
+    "ok": true
+   }
+  ],
+  "clients": {
+   "a": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.1691
+    },
+    {
+     "k": "close",
+     "code": 1011,
+     "reason": "",
+     "t": 0.1702
+    }
+   ]
+  },
+  "backend": [
+   {
+    "call": "start"
+   },
+   {
+    "call": "stop"
+   }
+  ],
+  "step_times": [
+   0.1656,
+   0.1691,
+   0.1693
+  ],
+  "step_ends": [
+   0.1691,
+   0.1693,
+   0.1803
+  ]
+ }
+}

@@ -1,0 +1,156 @@
+{
+ "name": "shutdown_sigterm",
+ "note": "BUG: SIGTERM (systemctl --user stop, logout) kills the Python host at once: no close frame, held keys are not released, the backend is not stopped; exit status -15.",
+ "kind": "server",
+ "steps": [
+  {
+   "do": "connect",
+   "c": "a",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "auth",
+    "pin": "",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "text",
+   "t": "hello",
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "key",
+    "k": "Shift_L",
+    "d": true
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "signal",
+   "sig": "TERM"
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "close",
+   "timeout": 8
+  },
+  {
+   "do": "wait_exit",
+   "timeout": 8
+  }
+ ],
+ "tags": [
+  "bug"
+ ],
+ "recorded_with": {
+  "host": "launch_python_host.py",
+  "version": "0.1.0",
+  "hostname": "test-pc"
+ },
+ "observed": {
+  "ready": true,
+  "exit": -15,
+  "waits": [
+   {
+    "step": 2,
+    "ok": true
+   },
+   {
+    "step": 3,
+    "ok": true
+   },
+   {
+    "step": 7,
+    "ok": true
+   },
+   {
+    "step": 8,
+    "ok": true
+   }
+  ],
+  "clients": {
+   "a": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.155
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"hello\", \"w\": 1600, \"h\": 1000, \"name\": \"test-pc\", \"version\": \"0.1.0\"}",
+     "t": 0.1556
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"size\", \"w\": 1600, \"h\": 1000}",
+     "t": 0.1897
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 0,
+     "bytes": 16822,
+     "t": 0.1956
+    },
+    {
+     "k": "close",
+     "code": null,
+     "reason": null,
+     "t": 0.5546
+    }
+   ]
+  },
+  "backend": [
+   {
+    "call": "start"
+   },
+   {
+    "call": "key",
+    "down": true,
+    "name": "Shift_L"
+   }
+  ],
+  "step_times": [
+   0.1522,
+   0.1551,
+   0.1552,
+   0.1657,
+   0.1969,
+   0.1971,
+   0.5501,
+   0.5501,
+   0.5607
+  ],
+  "step_ends": [
+   0.1551,
+   0.1552,
+   0.1657,
+   0.1969,
+   0.1971,
+   0.5501,
+   0.5501,
+   0.5607,
+   0.5608
+  ]
+ }
+}

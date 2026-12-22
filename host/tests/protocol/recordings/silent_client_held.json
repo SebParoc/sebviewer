@@ -1,0 +1,209 @@
+{
+ "name": "silent_client_held",
+ "note": "A client that goes silent (no FIN, no RST, no pongs: a phone leaving Wi-Fi) keeps its keys held until the keepalive gives up, 40 to 50 s later (BUG).",
+ "kind": "server",
+ "steps": [
+  {
+   "do": "connect",
+   "c": "a",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "auth",
+    "pin": "",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "text",
+   "t": "hello",
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "key",
+    "k": "Control_L",
+    "d": true
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "key",
+    "k": "Shift_L",
+    "d": true
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "ctl",
+   "cmd": {
+    "ctl": "mark",
+    "label": "silent",
+    "unordered": true
+   }
+  },
+  {
+   "do": "silence",
+   "c": "a"
+  },
+  {
+   "do": "wait_backend",
+   "match": {
+    "call": "release_all"
+   },
+   "timeout": 60,
+   "id": "wait"
+  }
+ ],
+ "slow": true,
+ "frames": "presence",
+ "tags": [
+  "bug"
+ ],
+ "checks": [
+  {
+   "check": "step_duration",
+   "step": "wait",
+   "min": 36.0,
+   "max": 53.0
+  }
+ ],
+ "recorded_with": {
+  "host": "launch_python_host.py",
+  "version": "0.1.0",
+  "hostname": "test-pc"
+ },
+ "observed": {
+  "ready": true,
+  "exit": 0,
+  "waits": [
+   {
+    "step": 2,
+    "ok": true
+   },
+   {
+    "step": 3,
+    "ok": true
+   },
+   {
+    "step": 10,
+    "ok": true
+   }
+  ],
+  "clients": {
+   "a": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.2052
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"hello\", \"w\": 1600, \"h\": 1000, \"name\": \"test-pc\", \"version\": \"0.1.0\"}",
+     "t": 0.2057
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"size\", \"w\": 1600, \"h\": 1000}",
+     "t": 0.2408
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 0,
+     "bytes": 16822,
+     "t": 0.2454
+    },
+    {
+     "k": "dropped",
+     "t": 50.2282
+    }
+   ]
+  },
+  "backend": [
+   {
+    "call": "start"
+   },
+   {
+    "call": "key",
+    "down": true,
+    "name": "Control_L"
+   },
+   {
+    "call": "key",
+    "down": true,
+    "name": "Shift_L"
+   },
+   {
+    "ctl": "mark",
+    "id": 1,
+    "label": "silent",
+    "unordered": true
+   },
+   {
+    "call": "key",
+    "down": false,
+    "name": "Shift_L"
+   },
+   {
+    "call": "key",
+    "down": false,
+    "name": "Control_L"
+   },
+   {
+    "call": "release_all"
+   },
+   {
+    "call": "stop"
+   }
+  ],
+  "step_times": [
+   0.2033,
+   0.2053,
+   0.2054,
+   0.2159,
+   0.2466,
+   0.2467,
+   0.5985,
+   0.5986,
+   0.951,
+   0.9616,
+   0.9617
+  ],
+  "step_ends": [
+   0.2053,
+   0.2054,
+   0.2159,
+   0.2466,
+   0.2467,
+   0.5985,
+   0.5986,
+   0.951,
+   0.9616,
+   0.9617,
+   50.2279
+  ]
+ }
+}

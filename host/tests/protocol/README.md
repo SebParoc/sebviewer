@@ -18,13 +18,35 @@ protocol itself; this file explains the harness.
 ```bash
 PY=/path/to/venv/bin/python            # needs websockets (and Pillow for the frame marker)
 $PY harness.py replay --out RUNDIR                                   # every recording, Python host
-$PY harness.py replay --host 'target/release/sebviewer-host' --out RUNDIR   # another host
+$PY harness.py replay --set rust --host target/fake/release/sebviewer-host --out RUNDIR   # the Rust host
 $PY harness.py replay --skip-slow auth_pin_wrong two_clients          # a few, without the slow ones
 $PY harness.py record --out RUNDIR [NAME...]                          # (re)record from scenarios.py
+$PY harness.py record --set rust --host ... [NAME...]                  # the Rust host's own recordings
 $PY harness.py show NAME                                               # what a recording expects
 ```
 
-Each scenario starts a fresh host on 127.0.0.1, a port from 17800–17849 (`--port-base`, `--ports`),
+The Rust host has the fake backend only with `cargo build --release --features fake --target-dir target/fake`.
+Eight scenarios run at a time (`-j`), about a minute for all of them. Recordings say `test-pc` where
+the name of the PC was.
+
+## Where the Rust host differs on purpose
+
+`--set rust` uses `recordings/rust/NAME.json` instead of the Python one of the same name:
+
+| Recording | Rust host | Why |
+| --- | --- | --- |
+| `ping_before_auth` | pings and acks before `auth` are skipped | the app's 2 s ping can overtake its `auth`; the phone then showed "Disconnected" |
+| `capture_dies_while_connected`, `capture_restart_retried` | the capture restarts by itself, again and again if it must | the phone kept a frozen picture until someone signed in anew |
+| `slow_client` | the picture is chosen after the wait for an ack | it was up to 3 s old |
+| `silent_app_releases_keys` | held keys are let go 6 s after the app's last word | they stayed down for up to 50 s |
+| `text_while_shift_held` | Shift is let go while a text is typed | GNOME typed "a1" for "A!" from a Bluetooth keyboard |
+| `shutdown_sigterm` | like Ctrl+C | logout left keys down and the phone without a goodbye |
+| `scroll_values` | at most 50 steps at once | 100,000 steps froze the desktop for 0.7 s |
+| `text_null`, `clip_null` | ignored | typed "None" |
+| `nan_coordinates` | ignored | not JSON |
+| `auth_pin_nonascii`, `first_not_object` | "wrong PIN", and a normal close | internal error |
+
+Each scenario starts a fresh host on 127.0.0.1, a port of its own from 17800 on (`--port-base`, `--ports`),
 with a private `XDG_CONFIG_HOME` under RUNDIR/NAME, and leaves there `cmd.txt`, `stdout.txt`,
 `stderr.txt`, `calls.jsonl` (the backend log) and `config/`. `replay` prints `PASS`/`FAIL` per
 recording with a diff, and exits 1 if anything failed. Scenarios marked `slow` (lockout 31 s, auth

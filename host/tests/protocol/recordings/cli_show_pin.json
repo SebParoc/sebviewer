@@ -1,0 +1,57 @@
+{
+ "name": "cli_show_pin",
+ "note": "--show-pin creates a 6-digit PIN in config.json (0600) on first use and prints it; with --pin it prints that instead and saves nothing new.",
+ "kind": "cli",
+ "runs": [
+  {
+   "args": [
+    "--show-pin"
+   ]
+  },
+  {
+   "args": [
+    "--show-pin"
+   ]
+  },
+  {
+   "args": [
+    "--show-pin",
+    "--pin",
+    "4321"
+   ]
+  }
+ ],
+ "recorded_with": {
+  "host": "launch_python_host.py",
+  "version": "0.1.0",
+  "hostname": "test-pc"
+ },
+ "observed": {
+  "runs": [
+   {
+    "exit": 0,
+    "stdout": "<<PIN1>>\n",
+    "config": {
+     "pin": "<<PIN1>>"
+    },
+    "config_mode": "0o600"
+   },
+   {
+    "exit": 0,
+    "stdout": "<<PIN1>>\n",
+    "config": {
+     "pin": "<<PIN1>>"
+    },
+    "config_mode": "0o600"
+   },
+   {
+    "exit": 0,
+    "stdout": "4321\n",
+    "config": {
+     "pin": "<<PIN1>>"
+    },
+    "config_mode": "0o600"
+   }
+  ]
+ }
+}

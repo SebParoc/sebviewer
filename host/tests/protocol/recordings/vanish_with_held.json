@@ -1,0 +1,258 @@
+{
+ "name": "vanish_with_held",
+ "note": "TCP reset with keys and buttons held: the host releases that client's held buttons and keys, then release_all (last client).",
+ "kind": "server",
+ "steps": [
+  {
+   "do": "connect",
+   "c": "a",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "auth",
+    "pin": "",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "text",
+   "t": "hello",
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "a",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "key",
+    "k": "Control_L",
+    "d": true
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "key",
+    "k": "Shift_L",
+    "d": true
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "btn",
+    "b": 1,
+    "d": true,
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "send",
+   "c": "a",
+   "json": {
+    "t": "btn",
+    "b": 3,
+    "d": true
+   }
+  },
+  {
+   "do": "settle"
+  },
+  {
+   "do": "ctl",
+   "cmd": {
+    "ctl": "mark",
+    "label": "drop",
+    "unordered": true
+   }
+  },
+  {
+   "do": "drop",
+   "c": "a"
+  },
+  {
+   "do": "settle"
+  }
+ ],
+ "frames": "presence",
+ "tags": [
+  "phone"
+ ],
+ "recorded_with": {
+  "host": "launch_python_host.py",
+  "version": "0.1.0",
+  "hostname": "test-pc"
+ },
+ "observed": {
+  "ready": true,
+  "exit": 0,
+  "waits": [
+   {
+    "step": 2,
+    "ok": true
+   },
+   {
+    "step": 3,
+    "ok": true
+   }
+  ],
+  "clients": {
+   "a": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.154
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"hello\", \"w\": 1600, \"h\": 1000, \"name\": \"test-pc\", \"version\": \"0.1.0\"}",
+     "t": 0.1544
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"size\", \"w\": 1600, \"h\": 1000}",
+     "t": 0.1909
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 0,
+     "bytes": 16822,
+     "t": 0.1948
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 0,
+     "bytes": 16845,
+     "t": 0.9399
+    },
+    {
+     "k": "dropped",
+     "t": 1.6171
+    }
+   ]
+  },
+  "backend": [
+   {
+    "call": "start"
+   },
+   {
+    "call": "key",
+    "down": true,
+    "name": "Control_L"
+   },
+   {
+    "call": "key",
+    "down": true,
+    "name": "Shift_L"
+   },
+   {
+    "call": "pointer_move",
+    "x": 799.5,
+    "y": 499.5
+   },
+   {
+    "b": 1,
+    "call": "pointer_button",
+    "down": true
+   },
+   {
+    "b": 3,
+    "call": "pointer_button",
+    "down": true
+   },
+   {
+    "ctl": "mark",
+    "id": 1,
+    "label": "drop",
+    "unordered": true
+   },
+   {
+    "b": 1,
+    "call": "pointer_button",
+    "down": false
+   },
+   {
+    "b": 3,
+    "call": "pointer_button",
+    "down": false
+   },
+   {
+    "call": "key",
+    "down": false,
+    "name": "Control_L"
+   },
+   {
+    "call": "key",
+    "down": false,
+    "name": "Shift_L"
+   },
+   {
+    "call": "release_all"
+   },
+   {
+    "call": "stop"
+   }
+  ],
+  "step_times": [
+   0.1525,
+   0.154,
+   0.1541,
+   0.1646,
+   0.195,
+   0.195,
+   0.5475,
+   0.5476,
+   0.901,
+   0.9012,
+   1.2535,
+   1.2537,
+   1.6064,
+   1.6168,
+   1.6171
+  ],
+  "step_ends": [
+   0.154,
+   0.1541,
+   0.1645,
+   0.195,
+   0.195,
+   0.5475,
+   0.5476,
+   0.901,
+   0.9012,
+   1.2535,
+   1.2537,
+   1.6064,
+   1.6168,
+   1.6171,
+   1.9692
+  ]
+ }
+}

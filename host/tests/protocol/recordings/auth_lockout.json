@@ -1,0 +1,483 @@
+{
+ "name": "auth_lockout",
+ "note": "5 wrong PINs from one address within 30 s lock it out: the 6th attempt, even with the right PIN, gets 'too many attempts, wait 30 s'. 30 s after the first failure it works again.",
+ "kind": "server",
+ "steps": [
+  {
+   "do": "connect",
+   "c": "w0",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "w0",
+   "json": {
+    "t": "auth",
+    "pin": "0000",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "w0",
+   "until": "close",
+   "timeout": 5
+  },
+  {
+   "do": "connect",
+   "c": "w1",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "w1",
+   "json": {
+    "t": "auth",
+    "pin": "0000",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "w1",
+   "until": "close",
+   "timeout": 5
+  },
+  {
+   "do": "connect",
+   "c": "w2",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "w2",
+   "json": {
+    "t": "auth",
+    "pin": "0000",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "w2",
+   "until": "close",
+   "timeout": 5
+  },
+  {
+   "do": "connect",
+   "c": "w3",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "w3",
+   "json": {
+    "t": "auth",
+    "pin": "0000",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "w3",
+   "until": "close",
+   "timeout": 5
+  },
+  {
+   "do": "connect",
+   "c": "w4",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "w4",
+   "json": {
+    "t": "auth",
+    "pin": "0000",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "w4",
+   "until": "close",
+   "timeout": 5
+  },
+  {
+   "do": "connect",
+   "c": "locked",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "locked",
+   "json": {
+    "t": "auth",
+    "pin": "1234",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "locked",
+   "until": "close",
+   "timeout": 5
+  },
+  {
+   "do": "sleep",
+   "s": 25.0
+  },
+  {
+   "do": "connect",
+   "c": "still",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "still",
+   "json": {
+    "t": "auth",
+    "pin": "1234",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "still",
+   "until": "close",
+   "timeout": 5
+  },
+  {
+   "do": "sleep",
+   "s": 5.5
+  },
+  {
+   "do": "connect",
+   "c": "ok",
+   "auto_ack": true
+  },
+  {
+   "do": "send",
+   "c": "ok",
+   "json": {
+    "t": "auth",
+    "pin": "1234",
+    "name": "Pixel 8"
+   }
+  },
+  {
+   "do": "wait",
+   "c": "ok",
+   "until": "text",
+   "t": "hello",
+   "timeout": 5
+  },
+  {
+   "do": "wait",
+   "c": "ok",
+   "until": "frames",
+   "n": 1,
+   "timeout": 5
+  }
+ ],
+ "args": [
+  "--pin",
+  "1234"
+ ],
+ "slow": true,
+ "tags": [
+  "phone"
+ ],
+ "checks": [
+  {
+   "check": "gap",
+   "c": "w0",
+   "from": [
+    "open",
+    0
+   ],
+   "c2": "ok",
+   "to": [
+    "text:hello",
+    0
+   ],
+   "min": 30.0,
+   "max": 33.0
+  }
+ ],
+ "recorded_with": {
+  "host": "launch_python_host.py",
+  "version": "0.1.0",
+  "hostname": "test-pc"
+ },
+ "observed": {
+  "ready": true,
+  "exit": 0,
+  "waits": [
+   {
+    "step": 2,
+    "ok": true
+   },
+   {
+    "step": 5,
+    "ok": true
+   },
+   {
+    "step": 8,
+    "ok": true
+   },
+   {
+    "step": 11,
+    "ok": true
+   },
+   {
+    "step": 14,
+    "ok": true
+   },
+   {
+    "step": 17,
+    "ok": true
+   },
+   {
+    "step": 21,
+    "ok": true
+   },
+   {
+    "step": 25,
+    "ok": true
+   },
+   {
+    "step": 26,
+    "ok": true
+   }
+  ],
+  "clients": {
+   "w0": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.2712
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"err\", \"msg\": \"wrong PIN\"}",
+     "t": 0.2717
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "",
+     "t": 0.2719
+    }
+   ],
+   "w1": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.2835
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"err\", \"msg\": \"wrong PIN\"}",
+     "t": 0.284
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "",
+     "t": 0.2842
+    }
+   ],
+   "w2": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.2959
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"err\", \"msg\": \"wrong PIN\"}",
+     "t": 0.2962
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "",
+     "t": 0.2964
+    }
+   ],
+   "w3": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.3076
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"err\", \"msg\": \"wrong PIN\"}",
+     "t": 0.308
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "",
+     "t": 0.3083
+    }
+   ],
+   "w4": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.3192
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"err\", \"msg\": \"wrong PIN\"}",
+     "t": 0.3194
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "",
+     "t": 0.3196
+    }
+   ],
+   "locked": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 0.3308
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"err\", \"msg\": \"too many attempts, wait 30 s\"}",
+     "t": 0.331
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "",
+     "t": 0.3312
+    }
+   ],
+   "still": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 25.3676
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"err\", \"msg\": \"too many attempts, wait 30 s\"}",
+     "t": 25.3681
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "",
+     "t": 25.3682
+    }
+   ],
+   "ok": [
+    {
+     "k": "open",
+     "ext": null,
+     "t": 30.8848
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"hello\", \"w\": 1600, \"h\": 1000, \"name\": \"test-pc\", \"version\": \"0.1.0\"}",
+     "t": 30.8851
+    },
+    {
+     "k": "text",
+     "data": "{\"t\": \"size\", \"w\": 1600, \"h\": 1000}",
+     "t": 30.929
+    },
+    {
+     "k": "frame",
+     "w": 1280,
+     "h": 800,
+     "gen": 0,
+     "bytes": 16822,
+     "t": 30.9332
+    },
+    {
+     "k": "close",
+     "code": 1000,
+     "reason": "bye",
+     "t": 30.9367
+    }
+   ]
+  },
+  "backend": [
+   {
+    "call": "start"
+   },
+   {
+    "call": "release_all"
+   },
+   {
+    "call": "stop"
+   }
+  ],
+  "step_times": [
+   0.2692,
+   0.2712,
+   0.2713,
+   0.282,
+   0.2835,
+   0.2836,
+   0.2944,
+   0.2959,
+   0.296,
+   0.3064,
+   0.3076,
+   0.3077,
+   0.3184,
+   0.3192,
+   0.3192,
+   0.3297,
+   0.3308,
+   0.3309,
+   0.3413,
+   25.3664,
+   25.3676,
+   25.3677,
+   25.3783,
+   30.8838,
+   30.8849,
+   30.8849,
+   30.8953
+  ],
+  "step_ends": [
+   0.2712,
+   0.2713,
+   0.282,
+   0.2835,
+   0.2836,
+   0.2944,
+   0.2959,
+   0.296,
+   0.3064,
+   0.3076,
+   0.3077,
+   0.3184,
+   0.3192,
+   0.3192,
+   0.3297,
+   0.3308,
+   0.3309,
+   0.3413,
+   25.3664,
+   25.3676,
+   25.3677,
+   25.3783,
+   30.8838,
+   30.8849,
+   30.8849,
+   30.8953,
+   30.9364
+  ]
+ }
+}
