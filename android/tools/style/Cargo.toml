@@ -1,0 +1,14 @@
+[package]
+name = "sebviewer-style"
+version = "0.1.0"
+edition = "2021"
+description = "Writes the phone app's colours, type, icons, mark and fonts from s-style, the S-apps' shared look"
+publish = false
+
+[dependencies]
+# s-style cloned beside this repository, as the S-apps keep it
+s-style = { path = "../../../../s-style" }
+egui = "0.29"
+png = "0.17"
+
+[workspace]

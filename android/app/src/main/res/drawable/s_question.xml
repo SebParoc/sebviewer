@@ -1,0 +1,16 @@
+<!-- Written by android/tools/style from s-style's Icon::Question: run it again, don't edit. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="16" android:viewportHeight="16">
+    <path android:pathData="M2,8a6,6 0 1,0 12,0a6,6 0 1,0 -12,0Z"
+        android:strokeColor="#FFFFFFFF" android:strokeWidth="1.4"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M6.1,6.4L6.15,5.96L6.3,5.54L6.55,5.17L6.87,4.87L7.26,4.65L7.68,4.53L8.13,4.5L8.56,4.58L8.97,4.76L9.32,5.03L9.6,5.38L9.79,5.77L9.89,6.21L9.88,6.65L9.77,7.08L9.57,7.47"
+        android:strokeColor="#FFFFFFFF" android:strokeWidth="1.4"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M9.5,7.6L8,8.9L8,9.6"
+        android:strokeColor="#FFFFFFFF" android:strokeWidth="1.4"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M7.15,11.6a0.85,0.85 0 1,0 1.7,0a0.85,0.85 0 1,0 -1.7,0Z"
+        android:fillColor="#FFFFFFFF" />
+</vector>

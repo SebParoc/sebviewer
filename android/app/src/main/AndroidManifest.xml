@@ -28,8 +28,8 @@
         <activity
             android:name=".RemoteActivity"
             android:exported="false"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize"
-            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|keyboard|keyboardHidden|navigation|touchscreen|uiMode|fontScale"
+            android:windowSoftInputMode="stateHidden|adjustResize"
             android:theme="@style/Theme.SebViewer.Remote" />
     </application>
 </manifest>

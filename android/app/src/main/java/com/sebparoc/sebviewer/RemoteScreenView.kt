@@ -12,8 +12,6 @@ import android.view.View
 import android.view.ViewConfiguration
 import kotlin.math.abs
 import kotlin.math.hypot
-import kotlin.math.max
-import kotlin.math.min
 
 /**
  * Draws the remote screen and turns touch gestures into pointer events.
@@ -23,6 +21,9 @@ import kotlin.math.min
  *  - 1 finger drag: move pointer (or press-drag in drag mode, relative in trackpad mode)
  *  - 2 fingers drag: scroll     - 2 finger tap: right click
  *  - pinch: zoom                - 3 fingers drag: pan the zoomed view
+ *
+ * In drag mode the button goes down once the finger moves or stays, not when it lands: it may be the
+ * first of two that scroll.
  *
  * A connected mouse drives the PC pointer directly (see [onMouse]).
  */
@@ -39,27 +40,28 @@ class RemoteScreenView @JvmOverloads constructor(
 
     var inputListener: InputListener? = null
     var dragMode = false
+        set(on) { field = on; if (!on) letGo() }
     var trackpadMode = false
+        set(on) { field = on; invalidate() }
+    /** The height the soft keyboard takes: the picture keeps its size, and the place being typed at stays in sight. */
+    var keyboard = 0
 
     private var bitmap: Bitmap? = null
+    private var shownBefore: Bitmap? = null
+    private val view = Viewport()
     private val matrix = Matrix()
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
     private val hintPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 2f * resources.displayMetrics.density
-        color = 0xFF38BDF8.toInt()
     }
-    private val hintFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x5538BDF8 }
-    private var scale = 1f
-    private var tx = 0f
-    private var ty = 0f
-    private var fitScale = 1f
-    private var bmpW = 0
-    private var bmpH = 0
+    private val hintFill = Paint(Paint.ANTI_ALIAS_FLAG)
 
-    // pointer position in normalised remote coordinates (used in trackpad mode)
+    // pointer position in normalised remote coordinates
     private var cursorX = 0.5f
     private var cursorY = 0.5f
+    /** The left button is down on the PC because of a finger. */
+    private var holding = false
 
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
     private val density = resources.displayMetrics.density
@@ -84,47 +86,44 @@ class RemoteScreenView @JvmOverloads constructor(
     private var lastMoveSent = 0L
     private val longPress = Runnable { onLongPress() }
 
-    fun setFrame(bmp: Bitmap) {
-        val sizeChanged = bmp.width != bmpW || bmp.height != bmpH
-        bitmap = bmp
-        bmpW = bmp.width
-        bmpH = bmp.height
-        if (sizeChanged) fitToView()
+    /** The colour of the ring that marks the pointer in trackpad mode. */
+    fun setAccent(color: Int) {
+        hintPaint.color = color
+        hintFill.color = (color and 0xFFFFFF) or 0x55000000
         invalidate()
+    }
+
+    /** Shows [bmp] and returns the picture nothing draws any more, if there is one. */
+    fun setFrame(bmp: Bitmap): Bitmap? {
+        // the last one may still be on its way to the screen, so it is the one before that
+        val done = shownBefore
+        shownBefore = bitmap
+        bitmap = bmp
+        view.picture(bmp.width, bmp.height)
+        invalidate()
+        return done
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        fitToView()
+        view.space(w, h, keyboard, cursorX, cursorY)
     }
 
     fun fitToView() {
-        if (bmpW == 0 || bmpH == 0 || width == 0 || height == 0) return
-        fitScale = min(width.toFloat() / bmpW, height.toFloat() / bmpH)
-        scale = fitScale
-        tx = (width - bmpW * scale) / 2f
-        ty = (height - bmpH * scale) / 2f
+        view.fit()
         invalidate()
-    }
-
-    private fun clampTransform() {
-        scale = scale.coerceIn(fitScale, fitScale * 8f)
-        val sw = bmpW * scale
-        val sh = bmpH * scale
-        tx = if (sw <= width) (width - sw) / 2f else tx.coerceIn(width - sw, 0f)
-        ty = if (sh <= height) (height - sh) / 2f else ty.coerceIn(height - sh, 0f)
     }
 
     override fun onDraw(canvas: Canvas) {
         val bmp = bitmap ?: return
         matrix.reset()
-        matrix.postScale(scale, scale)
-        matrix.postTranslate(tx, ty)
+        matrix.postScale(view.scale, view.scale)
+        matrix.postTranslate(view.x, view.y)
         canvas.drawBitmap(bmp, matrix, paint)
         if (trackpadMode) {
             // show where the pointer is, since the finger is not on it
-            val px = tx + cursorX * bmpW * scale
-            val py = ty + cursorY * bmpH * scale
+            val px = view.toScreenX(cursorX)
+            val py = view.toScreenY(cursorY)
             val r = 9f * density
             canvas.drawCircle(px, py, r, hintFill)
             canvas.drawCircle(px, py, r, hintPaint)
@@ -132,15 +131,33 @@ class RemoteScreenView @JvmOverloads constructor(
     }
 
     // ------------------------------------------------------------- mapping
-    private fun toNormX(px: Float) = ((px - tx) / (scale * max(1, bmpW))).coerceIn(0f, 1f)
-    private fun toNormY(py: Float) = ((py - ty) / (scale * max(1, bmpH))).coerceIn(0f, 1f)
-
     /** Where a touch at (px,py) points to, honouring trackpad mode. */
     private fun targetFor(px: Float, py: Float): Pair<Float, Float> {
-        if (trackpadMode) return cursorX to cursorY
-        cursorX = toNormX(px)
-        cursorY = toNormY(py)
+        if (!trackpadMode) {
+            cursorX = view.toPictureX(px)
+            cursorY = view.toPictureY(py)
+        }
         return cursorX to cursorY
+    }
+
+    private fun hold(nx: Float, ny: Float) {
+        if (holding) return
+        holding = true
+        inputListener?.onButton(1, true, nx, ny)
+    }
+
+    private fun letGo() {
+        if (!holding) return
+        holding = false
+        inputListener?.onButton(1, false, cursorX, cursorY)
+    }
+
+    /** The connection is gone, and the host let go of the buttons itself. */
+    fun forgetButtons() {
+        holding = false
+        mouseButtons = 0
+        removeCallbacks(longPress)
+        mode = Mode.DONE
     }
 
     private fun sendMove(nx: Float, ny: Float, force: Boolean = false) {
@@ -160,7 +177,7 @@ class RemoteScreenView @JvmOverloads constructor(
     private fun isMouse(e: MotionEvent) = e.getToolType(0) == MotionEvent.TOOL_TYPE_MOUSE
 
     private fun onMouse(e: MotionEvent, buttons: Int) {
-        cursorX = toNormX(e.x); cursorY = toNormY(e.y)
+        cursorX = view.toPictureX(e.x); cursorY = view.toPictureY(e.y)
         val changed = (buttons xor mouseButtons) and MOUSE_MASK
         if (changed == 0) sendMove(cursorX, cursorY)
         for ((bit, button) in MOUSE_BUTTONS) {
@@ -217,16 +234,10 @@ class RemoteScreenView @JvmOverloads constructor(
                 downX = e.x; downY = e.y
                 lastX = e.x; lastY = e.y
                 postDelayed(longPress, LONG_PRESS_MS)
-                if (dragMode) {
-                    val (nx, ny) = targetFor(e.x, e.y)
-                    inputListener?.onButton(1, true, nx, ny)
-                }
             }
             MotionEvent.ACTION_POINTER_DOWN -> {
                 removeCallbacks(longPress)
-                if (mode == Mode.SINGLE_DRAG && dragMode) {
-                    inputListener?.onButton(1, false, cursorX, cursorY)
-                }
+                letGo()
                 when (e.pointerCount) {
                     2 -> {
                         mode = Mode.TWO_UNDECIDED
@@ -253,24 +264,16 @@ class RemoteScreenView @JvmOverloads constructor(
             }
             MotionEvent.ACTION_UP -> {
                 removeCallbacks(longPress)
-                when (mode) {
-                    Mode.SINGLE -> if (!longPressFired) {
-                        val (nx, ny) = targetFor(e.x, e.y)
-                        if (dragMode) inputListener?.onButton(1, false, nx, ny)
-                        else inputListener?.onClick(1, nx, ny)
-                    } else if (dragMode) {
-                        inputListener?.onButton(1, false, cursorX, cursorY)
-                    }
-                    Mode.SINGLE_DRAG -> if (dragMode) inputListener?.onButton(1, false, cursorX, cursorY)
-                    else -> {}
+                if (holding) letGo()
+                else if (mode == Mode.SINGLE && !longPressFired) {
+                    val (nx, ny) = targetFor(e.x, e.y)
+                    inputListener?.onClick(1, nx, ny)
                 }
                 mode = Mode.NONE
             }
             MotionEvent.ACTION_CANCEL -> {
                 removeCallbacks(longPress)
-                if (dragMode && (mode == Mode.SINGLE || mode == Mode.SINGLE_DRAG)) {
-                    inputListener?.onButton(1, false, cursorX, cursorY)
-                }
+                letGo()
                 mode = Mode.NONE
             }
         }
@@ -284,18 +287,23 @@ class RemoteScreenView @JvmOverloads constructor(
                 val dy = e.y - lastY
                 if (mode == Mode.SINGLE && hypot(e.x - downX, e.y - downY) > touchSlop) {
                     removeCallbacks(longPress)
-                    if (longPressFired) return
+                    if (longPressFired && !dragMode) return
                     mode = Mode.SINGLE_DRAG
+                    if (dragMode) {
+                        val (nx, ny) = targetFor(downX, downY)
+                        hold(nx, ny)
+                    }
                 }
                 if (mode == Mode.SINGLE_DRAG) {
                     if (trackpadMode) {
-                        cursorX = (cursorX + dx / (scale * max(1, bmpW)) * TRACKPAD_GAIN).coerceIn(0f, 1f)
-                        cursorY = (cursorY + dy / (scale * max(1, bmpH)) * TRACKPAD_GAIN).coerceIn(0f, 1f)
+                        cursorX = (cursorX + view.partX(dx) * TRACKPAD_GAIN).coerceIn(0f, 1f)
+                        cursorY = (cursorY + view.partY(dy) * TRACKPAD_GAIN).coerceIn(0f, 1f)
+                        view.reveal(cursorX, cursorY) // zoomed in, the picture follows the pointer
+                        invalidate()
                     } else {
-                        cursorX = toNormX(e.x); cursorY = toNormY(e.y)
+                        cursorX = view.toPictureX(e.x); cursorY = view.toPictureY(e.y)
                     }
                     sendMove(cursorX, cursorY)
-                    if (trackpadMode) invalidate()
                 }
                 lastX = e.x; lastY = e.y
             }
@@ -309,13 +317,8 @@ class RemoteScreenView @JvmOverloads constructor(
                     else if (hypot(fx - startFocusX, fy - startFocusY) > touchSlop) mode = Mode.SCROLL
                 }
                 if (mode == Mode.ZOOM) {
-                    val factor = if (lastSpan > 0) s / lastSpan else 1f
-                    val newScale = (scale * factor).coerceIn(fitScale, fitScale * 8f)
-                    val real = newScale / scale
-                    tx = fx - (fx - tx) * real + (fx - focusX)
-                    ty = fy - (fy - ty) * real + (fy - focusY)
-                    scale = newScale
-                    clampTransform()
+                    view.panBy(fx - focusX, fy - focusY)
+                    view.zoomBy(if (lastSpan > 0) s / lastSpan else 1f, fx, fy)
                     invalidate()
                 } else if (mode == Mode.SCROLL) {
                     scrollAccX += fx - focusX
@@ -334,10 +337,8 @@ class RemoteScreenView @JvmOverloads constructor(
                 if (e.pointerCount < 3) return
                 val fx = focus(e, true)
                 val fy = focus(e, false)
-                tx += fx - focusX
-                ty += fy - focusY
+                view.panBy(fx - focusX, fy - focusY)
                 focusX = fx; focusY = fy
-                clampTransform()
                 invalidate()
             }
             else -> {}
@@ -347,15 +348,9 @@ class RemoteScreenView @JvmOverloads constructor(
     private fun onLongPress() {
         if (mode != Mode.SINGLE) return
         longPressFired = true
-        if (dragMode) return // finger is already holding the button
         val (nx, ny) = targetFor(downX, downY)
         performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
-        inputListener?.onClick(3, nx, ny)
-    }
-
-    fun setTrackpad(enabled: Boolean) {
-        trackpadMode = enabled
-        invalidate()
+        if (dragMode) hold(nx, ny) else inputListener?.onClick(3, nx, ny)
     }
 
     private fun span(e: MotionEvent): Float =

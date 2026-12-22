@@ -1,54 +1,95 @@
 <resources>
     <string name="app_name">SebViewer</string>
-    <string name="tagline">Your PC, in your pocket</string>
-    <string name="your_pcs">Your PCs</string>
-    <string name="searching">Looking for PCs on this Wi-Fi…</string>
-    <string name="empty_title">No PCs yet</string>
-    <string name="empty_body">Run <b>sebviewer-host</b> on your PC. On the same Wi-Fi it shows up here by itself; from elsewhere add its Tailscale address below.</string>
+
+    <!-- the PCs -->
+    <string name="head_none">Looking for your PC</string>
+    <string name="head_ready">%1$s is ready</string>
+    <string name="head_ready_many">%1$d PCs are ready</string>
+    <string name="head_looking">Looking for your PCs</string>
+    <string name="head_silent">%1$s doesn\'t answer</string>
+    <string name="head_silent_many">No PC answers</string>
+    <string name="lead_none">Start the host on your PC. On the same Wi-Fi it appears here by itself.</string>
+    <string name="lead_some">Tap to see its screen, hold for more.</string>
     <string name="on_this_wifi">On this Wi-Fi</string>
-    <string name="saved">Saved</string>
-    <string name="online">Online</string>
-    <string name="offline">Unreachable</string>
-    <string name="checking">Checking…</string>
+    <string name="online">Ready</string>
+    <string name="offline">No answer</string>
+    <string name="checking">Asking…</string>
     <string name="add_manually">Add a PC by address</string>
-    <string name="host_hint">Address (IP or Tailscale name)</string>
+    <string name="host_hint">Address</string>
     <string name="port_hint">Port</string>
-    <string name="pin_hint">PIN (only if the host asks)</string>
+    <string name="remote_hint">Away from home? Install Tailscale on the phone, sign in with the PC\'s account, and enter the PC\'s Tailscale name or 100.x address.</string>
     <string name="connect">Connect</string>
-    <string name="connecting">Connecting…</string>
-    <string name="disconnect">Disconnect</string>
-    <string name="keyboard">Keyboard</string>
-    <string name="drag_mode">Drag</string>
-    <string name="trackpad_mode">Trackpad</string>
-    <string name="quality">Quality</string>
-    <string name="fit_screen">Fit</string>
-    <string name="error_empty_host">Enter the address first</string>
-    <string name="forget_host">Forget %1$s (%2$s)?</string>
-    <string name="forget">Forget</string>
-    <string name="reconnecting">Connection lost, reconnecting (%1$d/%2$d)…</string>
-    <string name="remote_hint">Away from home? Install Tailscale on the phone, sign in with the PC\'s account, and add the PC\'s Tailscale name or 100.x address.</string>
-    <string name="gestures_title">Gestures</string>
-    <string name="gestures_body">
-        <b>Tap</b> click · <b>Tap twice</b> double click\n
-        <b>Long press</b> or <b>two-finger tap</b> right click\n
-        <b>One finger</b> move the pointer\n
-        <b>Two fingers</b> scroll · <b>Pinch</b> zoom · <b>Three fingers</b> pan\n
-        <b>Drag mode</b> a one-finger drag holds the button\n
-        <b>Trackpad mode</b> move the pointer like on a laptop\n
-        <b>Mouse</b> works like on the PC · side buttons copy (back) and paste (forward)
-    </string>
-    <string name="got_it">Got it</string>
-    <string name="help_gestures">Tap: click · Long press: right click · 1 finger: move pointer · 2 fingers: scroll · Pinch: zoom · 3 fingers: pan</string>
-    <string name="quality_smooth">Smooth · 1280 px, 25 fps</string>
-    <string name="quality_balanced">Balanced · 1280 px, 20 fps</string>
-    <string name="quality_sharp">Sharp · 1920 px, 15 fps</string>
-    <string name="quality_saver">Data saver · 960 px, 10 fps</string>
+    <string name="forget">Forget this PC</string>
+    <string name="look">Look</string>
+
+    <!-- connecting -->
+    <string name="connecting_to">Connecting to %1$s</string>
+    <string name="reconnecting">Lost %1$s, coming back</string>
+    <string name="leave">Leave</string>
+    <string name="try_again">Try again</string>
+    <string name="failed_title">Can\'t reach %1$s</string>
+    <string name="trouble_refused">The PC is there, but nothing answers on this port. Is sebviewer-host running?</string>
+    <string name="trouble_silent">No answer. Is the PC on, and on the same network as the phone?</string>
+    <string name="trouble_name">There is no PC called %1$s. For a Tailscale name, check that Tailscale is on.</string>
+    <string name="trouble_route">This network doesn\'t lead to the PC. Is the Wi-Fi or Tailscale on?</string>
+    <string name="trouble_other">Something answers at this address, but it isn\'t SebViewer.</string>
+    <string name="trouble_ended">The connection ended.</string>
+    <string name="pin_title">PIN for %1$s</string>
+    <string name="pin_hint">PIN</string>
+    <string name="pin_where">The host shows it when it starts. The phone will remember it.</string>
+    <string name="pin_wrong">That isn\'t the PIN.</string>
+    <string name="pin_locked">%1$s.</string>
+
+    <!-- the session -->
     <string name="cd_status">Connection status</string>
-    <string name="connecting_to">Connecting to %1$s…</string>
     <string name="back_again">Press back again to disconnect</string>
+    <string name="open_panel">Open the keys</string>
+    <string name="close_panel">Close the keys</string>
+    <string name="keyboard">Keyboard</string>
+    <string name="trackpad_mode">Trackpad</string>
+    <string name="drag_mode">Drag</string>
     <string name="paste">Paste</string>
-    <string name="clip_empty">Nothing to paste: the phone clipboard is empty</string>
-    <string name="clip_pasted">Pasted on PC: %1$s</string>
-    <string name="clip_synced">Phone clipboard sent to PC (Ctrl+V to paste)</string>
-    <string name="clip_copied">Copied from PC: %1$s</string>
+    <string name="fit_screen">Fit</string>
+    <string name="more">More</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="key_backspace">Backspace</string>
+    <string name="key_up">Up</string>
+    <string name="key_down">Down</string>
+    <string name="key_left">Left</string>
+    <string name="key_right">Right</string>
+    <string name="key_play">Play or pause</string>
+    <string name="quality">Picture</string>
+    <string name="quality_smooth">Smooth</string>
+    <string name="quality_smooth_sub">1280 px, 25 fps</string>
+    <string name="quality_balanced">Balanced</string>
+    <string name="quality_balanced_sub">1280 px, 20 fps</string>
+    <string name="quality_sharp">Sharp</string>
+    <string name="quality_sharp_sub">1920 px, 15 fps</string>
+    <string name="quality_saver">Data saver</string>
+    <string name="quality_saver_sub">960 px, 10 fps</string>
+    <string name="clip_empty">Nothing to paste: the phone\'s clipboard is empty</string>
+    <string name="clip_too_long">Too long to send: over 1 MB of text</string>
+    <string name="clip_pasted">Pasted: %1$s</string>
+    <string name="clip_synced">Phone\'s clipboard is on the PC</string>
+    <string name="clip_copied">Copied from the PC: %1$s</string>
+
+    <!-- gestures: the hand, and what the PC gets -->
+    <string name="gestures_title">Gestures</string>
+    <string name="got_it">Got it</string>
+    <string name="g_tap">Tap</string>
+    <string name="g_tap_pc">Click. Twice for a double click</string>
+    <string name="g_long">Hold, or tap with two</string>
+    <string name="g_long_pc">Right click</string>
+    <string name="g_one">One finger</string>
+    <string name="g_one_pc">Moves the pointer. With Drag on, it holds the button</string>
+    <string name="g_two">Two fingers</string>
+    <string name="g_two_pc">Scroll</string>
+    <string name="g_pinch">Pinch</string>
+    <string name="g_pinch_pc">Zoom</string>
+    <string name="g_three">Three fingers</string>
+    <string name="g_three_pc">Move the zoomed picture</string>
+    <string name="g_modifier">Ctrl, Alt, Shift, Win</string>
+    <string name="g_modifier_pc">Tap: for the next key. Hold: until you tap again</string>
+    <string name="g_mouse">A mouse</string>
+    <string name="g_mouse_pc">As on the PC. Side buttons copy and paste</string>
 </resources>

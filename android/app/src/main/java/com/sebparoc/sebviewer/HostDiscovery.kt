@@ -30,6 +30,7 @@ class HostDiscovery(context: Context, private val onChange: (List<Host>) -> Unit
 
     fun start() {
         if (listener != null) return
+        hosts.clear() // a PC may have gone while nobody listened
         try {
             lock = wifi?.createMulticastLock("sebviewer")?.apply {
                 setReferenceCounted(false)
@@ -84,7 +85,7 @@ class HostDiscovery(context: Context, private val onChange: (List<Host>) -> Unit
                 }
                 val name = si.attributes["name"]?.let { String(it) } ?: si.serviceName
                 main.post {
-                    if (addr != null) {
+                    if (addr != null && listener != null) {
                         hosts[si.serviceName] = Host(name, addr, si.port)
                         publish()
                     }

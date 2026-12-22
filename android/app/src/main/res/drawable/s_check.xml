@@ -1,0 +1,8 @@
+<!-- Written by android/tools/style from s-style's Icon::Check: run it again, don't edit. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="16" android:viewportHeight="16">
+    <path android:pathData="M3,8.4L6.4,11.6L13,4.6"
+        android:strokeColor="#FFFFFFFF" android:strokeWidth="1.4"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>

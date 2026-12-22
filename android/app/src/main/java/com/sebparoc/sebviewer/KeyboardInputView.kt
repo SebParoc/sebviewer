@@ -1,6 +1,8 @@
 package com.sebparoc.sebviewer
 
+import android.annotation.SuppressLint
 import android.content.Context
+import android.icu.text.BreakIterator
 import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
@@ -8,7 +10,7 @@ import android.util.AttributeSet
 import android.view.KeyEvent
 import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.EditorInfo
-import androidx.appcompat.widget.AppCompatEditText
+import android.widget.EditText
 
 /**
  * Invisible text field that owns the soft keyboard.
@@ -18,9 +20,10 @@ import androidx.appcompat.widget.AppCompatEditText
  * to the local buffer is turned into the equivalent keystrokes for the PC:
  * inserted text is typed, removed text becomes Backspaces, newlines become Enter.
  */
+@SuppressLint("AppCompatCustomView")
 class KeyboardInputView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null,
-) : AppCompatEditText(context, attrs) {
+) : EditText(context, attrs) {
 
     var onText: ((String) -> Unit)? = null
     var onKey: ((String) -> Unit)? = null
@@ -29,7 +32,7 @@ class KeyboardInputView @JvmOverloads constructor(
 
     private var ignoreChanges = false
     private var oldSegment = ""
-    private var oldLength = 0
+    private val characters = BreakIterator.getCharacterInstance()
 
     init {
         inputType = InputType.TYPE_CLASS_TEXT or
@@ -45,14 +48,16 @@ class KeyboardInputView @JvmOverloads constructor(
             override fun beforeTextChanged(s: CharSequence, start: Int, count: Int, after: Int) {
                 if (ignoreChanges) return
                 oldSegment = s.subSequence(start, start + count).toString()
-                oldLength = s.length
             }
 
             override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) {
                 if (ignoreChanges) return
                 val newSegment = s.subSequence(start, start + count).toString()
-                val tail = oldLength - (start + before) // chars after the edit point
-                emitDiff(oldSegment, newSegment, tail)
+                val after = s.subSequence(start + count, s.length).toString()
+                for (out in keystrokes(oldSegment, newSegment, after, ::clusters)) when (out) {
+                    is KeyOut.Key -> onKey?.invoke(out.name)
+                    is KeyOut.Text -> onText?.invoke(out.text)
+                }
             }
 
             override fun afterTextChanged(s: Editable) {
@@ -62,26 +67,12 @@ class KeyboardInputView @JvmOverloads constructor(
         })
     }
 
-    /** Type the difference between what the buffer had and what it has now. */
-    private fun emitDiff(old: String, new: String, tail: Int) {
-        val prefix = old.commonPrefixWith(new).length
-        val removed = old.length - prefix
-        val inserted = new.substring(prefix)
-        if (removed == 0 && inserted.isEmpty()) return
-        val moves = tail.coerceAtLeast(0)
-        repeat(moves) { onKey?.invoke("Left") }
-        repeat(removed) { onKey?.invoke("BackSpace") }
-        var run = StringBuilder()
-        for (ch in inserted) {
-            if (ch == '\n') {
-                if (run.isNotEmpty()) { onText?.invoke(run.toString()); run = StringBuilder() }
-                onKey?.invoke("Return")
-            } else {
-                run.append(ch)
-            }
-        }
-        if (run.isNotEmpty()) onText?.invoke(run.toString())
-        repeat(moves) { onKey?.invoke("Right") }
+    private fun clusters(text: String): Int {
+        if (text.isEmpty()) return 0
+        characters.setText(text)
+        var n = 0
+        while (characters.next() != BreakIterator.DONE) n++
+        return n
     }
 
     /** Keep the local buffer small; the IME only needs a little context. */

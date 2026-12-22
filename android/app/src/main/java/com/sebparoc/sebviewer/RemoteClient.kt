@@ -10,9 +10,10 @@ import okhttp3.WebSocket
 import okhttp3.WebSocketListener
 import okio.ByteString
 import org.json.JSONObject
+import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.TimeUnit
 
-/** WebSocket connection to sebviewer-host. Callbacks run on a background thread. */
+/** One WebSocket connection to sebviewer-host. Callbacks run on a background thread. */
 class RemoteClient(
     private val host: String,
     private val port: Int,
@@ -20,13 +21,15 @@ class RemoteClient(
     private val listener: Listener,
 ) {
     interface Listener {
-        fun onHello(width: Int, height: Int, name: String)
-        fun onSize(width: Int, height: Int)
-        fun onFrame(bitmap: Bitmap, bytes: Int)
-        fun onPong(sentAt: Long)
-        fun onClipboard(text: String)
-        fun onError(message: String)
-        fun onClosed()
+        fun onHello(client: RemoteClient, width: Int, height: Int, name: String)
+        /** [bitmap] belongs to the listener until it gives it back with [recycle]. */
+        fun onFrame(client: RemoteClient, bitmap: Bitmap, bytes: Int)
+        fun onPong(client: RemoteClient, sentAt: Long)
+        fun onClipboard(client: RemoteClient, text: String)
+        /** The host refused with a reason of its own. */
+        fun onRefused(client: RemoteClient, message: String)
+        /** The connection ended or never came about; [cause] is null after a normal close. */
+        fun onLost(client: RemoteClient, cause: Throwable?, response: Response?)
     }
 
     private val http = OkHttpClient.Builder()
@@ -36,17 +39,21 @@ class RemoteClient(
         .build()
     private var ws: WebSocket? = null
     @Volatile private var closed = false
+    /** Until the host says hello, anything but `auth` would end the connection. */
+    @Volatile private var signedIn = false
 
-    private val pool = arrayOfNulls<Bitmap>(3)
-    private var poolIndex = 0
-    private val opts = BitmapFactory.Options().apply {
-        inPreferredConfig = Bitmap.Config.RGB_565
-        inMutable = true
-    }
+    private val free = ArrayBlockingQueue<Bitmap>(4)
+    private val opts = BitmapFactory.Options().apply { inMutable = true }
 
     fun connect() {
-        val url = if (host.contains(":") && !host.startsWith("[")) "ws://[$host]:$port/" else "ws://$host:$port/"
-        val req = Request.Builder().url(url).build()
+        val name = if (host.contains(":") && !host.startsWith("[")) "[$host]" else host
+        val req = try {
+            Request.Builder().url("ws://$name:$port/").build()
+        } catch (e: IllegalArgumentException) {
+            closed = true
+            listener.onLost(this, e, null)
+            return
+        }
         ws = http.newWebSocket(req, object : WebSocketListener() {
             override fun onOpen(webSocket: WebSocket, response: Response) {
                 val auth = JSONObject().put("t", "auth").put("pin", pin)
@@ -55,14 +62,22 @@ class RemoteClient(
             }
 
             override fun onMessage(webSocket: WebSocket, text: String) {
+                if (closed) return
                 try {
                     val m = JSONObject(text)
                     when (m.optString("t")) {
-                        "hello" -> listener.onHello(m.getInt("w"), m.getInt("h"), m.optString("name", "PC"))
-                        "size" -> listener.onSize(m.getInt("w"), m.getInt("h"))
-                        "err" -> listener.onError(m.optString("msg", "error"))
-                        "pong" -> listener.onPong(m.optLong("ts"))
-                        "clip" -> listener.onClipboard(m.optString("s"))
+                        "hello" -> {
+                            val w = m.getInt("w")
+                            val h = m.getInt("h")
+                            signedIn = true
+                            listener.onHello(this@RemoteClient, w, h, m.optString("name", "PC"))
+                        }
+                        "err" -> {
+                            closed = true // the host closes next; that is not another failure
+                            listener.onRefused(this@RemoteClient, m.optString("msg", "error"))
+                        }
+                        "pong" -> listener.onPong(this@RemoteClient, m.optLong("ts"))
+                        "clip" -> listener.onClipboard(this@RemoteClient, m.optString("s"))
                     }
                 } catch (e: Exception) {
                     Log.w(TAG, "bad message", e)
@@ -71,59 +86,60 @@ class RemoteClient(
 
             override fun onMessage(webSocket: WebSocket, bytes: ByteString) {
                 val data = bytes.toByteArray()
-                val bmp = decode(data)
+                val bmp = if (closed) null else decode(data)
                 webSocket.send(ACK)
-                if (bmp != null) listener.onFrame(bmp, data.size)
+                if (bmp != null) listener.onFrame(this@RemoteClient, bmp, data.size)
             }
 
-            override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
-                if (!closed) listener.onError(t.message ?: t.javaClass.simpleName)
-                closed = true
-            }
+            override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) = lost(t, response)
 
             override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
                 webSocket.close(1000, null)
             }
 
-            override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
-                if (!closed) listener.onClosed()
+            override fun onClosed(webSocket: WebSocket, code: Int, reason: String) = lost(null, null)
+
+            private fun lost(t: Throwable?, response: Response?) {
+                signedIn = false
+                if (closed) return
                 closed = true
+                listener.onLost(this@RemoteClient, t, response)
             }
         })
     }
 
     private fun decode(data: ByteArray): Bitmap? {
-        val idx = poolIndex
-        poolIndex = (poolIndex + 1) % pool.size
-        val reuse = pool[idx]
-        opts.inBitmap = reuse
-        var bmp: Bitmap? = null
-        try {
-            bmp = BitmapFactory.decodeByteArray(data, 0, data.size, opts)
-        } catch (e: IllegalArgumentException) {
-            // inBitmap could not be reused (size/config changed)
-        }
-        if (bmp == null) {
+        opts.inBitmap = free.poll()
+        if (opts.inBitmap != null) {
+            try {
+                BitmapFactory.decodeByteArray(data, 0, data.size, opts)?.let { return it }
+            } catch (_: IllegalArgumentException) {
+                // too small for this picture: its size changed
+            }
             opts.inBitmap = null
-            bmp = try { BitmapFactory.decodeByteArray(data, 0, data.size, opts) } catch (e: Exception) { null }
         }
-        pool[idx] = bmp
-        return bmp
+        return try { BitmapFactory.decodeByteArray(data, 0, data.size, opts) } catch (_: Exception) { null }
+    }
+
+    /** Nothing draws [bitmap] any more: the next picture can go into it. */
+    fun recycle(bitmap: Bitmap) {
+        free.offer(bitmap)
     }
 
     fun send(obj: JSONObject) {
-        ws?.send(obj.toString())
+        if (signedIn) ws?.send(obj.toString())
     }
 
     fun close() {
         closed = true
+        signedIn = false
         ws?.close(1000, "bye")
         ws = null
         http.dispatcher.executorService.shutdown()
     }
 
-    companion object {
-        private const val TAG = "RemoteClient"
-        private val ACK = JSONObject().put("t", "ack").toString()
+    private companion object {
+        const val TAG = "RemoteClient"
+        val ACK = JSONObject().put("t", "ack").toString()
     }
 }

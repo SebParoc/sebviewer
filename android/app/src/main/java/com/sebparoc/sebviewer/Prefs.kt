@@ -1,6 +1,7 @@
 package com.sebparoc.sebviewer
 
 import android.content.Context
+import com.sebparoc.sebviewer.ui.DEFAULT_THEME
 
 class Prefs(context: Context) {
     private val sp = context.getSharedPreferences("sebviewer", Context.MODE_PRIVATE)
@@ -13,9 +14,13 @@ class Prefs(context: Context) {
         get() = sp.getInt("port", 7788)
         set(v) = sp.edit().putInt("port", v).apply()
 
-    var pin: String
-        get() = sp.getString("pin", "") ?: ""
-        set(v) = sp.edit().putString("pin", v).apply()
+    /** The one PIN the app kept for every PC, up to 0.8.3. */
+    val oldPin: String get() = sp.getString("pin", "") ?: ""
+
+    /** The id of the s-style theme the app wears. */
+    var theme: String
+        get() = sp.getString("theme", DEFAULT_THEME) ?: DEFAULT_THEME
+        set(v) = sp.edit().putString("theme", v).apply()
 
     var quality: Int
         get() = sp.getInt("quality", 1)
@@ -27,7 +32,7 @@ class Prefs(context: Context) {
 }
 
 /** A PC the user connected to successfully; kept so remote (non-LAN) PCs are one tap away. */
-data class SavedHost(val name: String, val address: String, val port: Int)
+data class SavedHost(val name: String, val address: String, val port: Int, val pin: String = "")
 
 object SavedHosts {
     private const val KEY = "saved_hosts"
@@ -39,7 +44,7 @@ object SavedHosts {
             val arr = org.json.JSONArray(sp.getString(KEY, "[]") ?: "[]")
             for (i in 0 until arr.length()) {
                 val o = arr.getJSONObject(i)
-                out.add(SavedHost(o.getString("name"), o.getString("address"), o.getInt("port")))
+                out.add(SavedHost(o.getString("name"), o.getString("address"), o.getInt("port"), o.optString("pin")))
             }
         } catch (_: Exception) {}
         return out
@@ -47,7 +52,7 @@ object SavedHosts {
 
     fun save(context: Context, list: List<SavedHost>) {
         val arr = org.json.JSONArray()
-        for (h in list) arr.put(org.json.JSONObject().put("name", h.name).put("address", h.address).put("port", h.port))
+        for (h in list) arr.put(org.json.JSONObject().put("name", h.name).put("address", h.address).put("port", h.port).put("pin", h.pin))
         context.getSharedPreferences("sebviewer", Context.MODE_PRIVATE).edit().putString(KEY, arr.toString()).apply()
     }
 

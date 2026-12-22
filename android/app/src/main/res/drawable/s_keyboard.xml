@@ -1,0 +1,19 @@
+<!-- Written by android/tools/style from s-style's Icon::Keyboard: run it again, don't edit. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="16" android:viewportHeight="16">
+    <path android:pathData="M3.3,4h9.4a1.8,1.8 0 0,1 1.8,1.8v4.4a1.8,1.8 0 0,1 -1.8,1.8h-9.4a1.8,1.8 0 0,1 -1.8,-1.8v-4.4a1.8,1.8 0 0,1 1.8,-1.8Z"
+        android:strokeColor="#FFFFFFFF" android:strokeWidth="1.4"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M3.8,6.8a0.7,0.7 0 1,0 1.4,0a0.7,0.7 0 1,0 -1.4,0Z"
+        android:fillColor="#FFFFFFFF" />
+    <path android:pathData="M6.3,6.8a0.7,0.7 0 1,0 1.4,0a0.7,0.7 0 1,0 -1.4,0Z"
+        android:fillColor="#FFFFFFFF" />
+    <path android:pathData="M8.8,6.8a0.7,0.7 0 1,0 1.4,0a0.7,0.7 0 1,0 -1.4,0Z"
+        android:fillColor="#FFFFFFFF" />
+    <path android:pathData="M11.3,6.8a0.7,0.7 0 1,0 1.4,0a0.7,0.7 0 1,0 -1.4,0Z"
+        android:fillColor="#FFFFFFFF" />
+    <path android:pathData="M5,9.6L11,9.6"
+        android:strokeColor="#FFFFFFFF" android:strokeWidth="1.4"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>

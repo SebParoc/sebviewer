@@ -1,0 +1,14 @@
+<!-- Drawn as s-style draws its icons: on a 16 grid with a 1.4 pen. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="16" android:viewportHeight="16">
+    <path android:pathData="M3.6,2.8h8.8a1.6,1.6 0 0,1 1.6,1.6v5a1.6,1.6 0 0,1 -1.6,1.6h-8.8a1.6,1.6 0 0,1 -1.6,-1.6v-5a1.6,1.6 0 0,1 1.6,-1.6Z"
+        android:strokeColor="#FFFFFFFF" android:strokeWidth="1.4"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M8,11L8,13.4"
+        android:strokeColor="#FFFFFFFF" android:strokeWidth="1.4"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M5.4,13.4L10.6,13.4"
+        android:strokeColor="#FFFFFFFF" android:strokeWidth="1.4"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>

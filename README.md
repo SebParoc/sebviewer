@@ -50,9 +50,9 @@ plain WebSocket.
    Leave the Tailscale VPN switched on.
 3. `sebviewer-host` prints the PC's Tailscale name and address under *From anywhere*, e.g.
    `fedora-1.tail3a04e7.ts.net` / `100.67.200.39`. Type either one in the app and connect.
-   After the first successful connection the PC appears under *Saved PCs*, so later it is one tap.
+   After the first successful connection the PC stays in the list, so later it is one tap.
 
-Tips for mobile data: pick *Data saver* or *Smooth* in the Quality menu. If the network
+Tips for mobile data: pick *Data saver* or *Smooth* under *More* in the control panel. If the network
 switches (Wi-Fi to 4G, tunnel, etc.) the app reconnects by itself a few times.
 
 Do not forward port 7788 on your router instead; the PIN is the only protection on the
@@ -74,19 +74,24 @@ WebSocket, which is fine on a LAN or VPN but not on the open internet.
 The round button in the corner opens the control panel:
 
 - **Keyboard** shows the phone keyboard (Gboard glide typing, voice input and autocorrect all
-  work); everything you type goes to the PC. The screen shrinks to stay visible above it.
-- **Trackpad** moves the pointer relative to your finger, like a laptop touchpad; a blue ring
-  shows where the pointer is.
+  work); everything you type goes to the PC. The picture keeps its size and moves, so the place you
+  last touched stays in sight above the keyboard.
+- **Trackpad** moves the pointer relative to your finger, like a laptop touchpad; a ring
+  shows where the pointer is, and a zoomed picture follows it.
 - **Drag** makes a one-finger drag hold the left button (move windows, select text).
-- **Ctrl / Alt / Shift / Win** are sticky: tap one, then the next key or click gets the modifier.
-- Arrows, Esc, Tab, Enter, Backspace, Del, Home/End, PgUp/PgDn, F1-F12, volume and play/pause.
-- **Quality** picks resolution / frame rate presets (use *Data saver* over mobile data).
+- **Ctrl / Alt / Shift / Win**: tap one and the next key or click gets it; hold it down to lock it
+  until you tap it again.
+- Arrows, Esc, Tab, Enter, Backspace, Del, Home/End, PgUp/PgDn, volume and play/pause. **Fn** swaps
+  them for F1-F12 and Print. Arrows, Backspace and the like repeat while held.
 - **Paste** sends your phone's clipboard to the PC and presses Ctrl+V. Copying on the PC also
   puts the text on your phone's clipboard automatically, and vice versa when you return to the app.
-- **Fit** resets the zoom. **Disconnect** ends the session.
+- **Fit** resets the zoom.
+- **More** has the picture presets (resolution and frame rate; use *Data saver* over mobile data),
+  the gestures, and **Disconnect**.
 
 The home screen lists PCs found on the Wi-Fi and PCs you connected to before, with a live
-online/offline check; tap one to connect, long press to forget it.
+online/offline check; tap one to connect, hold it to see its address or forget it. The palette button
+at the top changes the colours.
 
 Bluetooth/USB keyboards attached to the phone also work, including Ctrl/Alt shortcuts.
 
