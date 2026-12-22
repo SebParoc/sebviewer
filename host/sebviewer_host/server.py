@@ -104,8 +104,11 @@ class Server:
         self.cond = asyncio.Condition()
         self._loop = asyncio.get_running_loop()
         self.backend.on_clipboard = self._clipboard_from_pc
+        # origins=[None]: refuse (403) any handshake that carries an Origin header. Browsers
+        # always send one, so a web page open on this PC can't drive it through localhost;
+        # the app (OkHttp) never sends one.
         async with serve(self._handle, self.host, self.port, compression=None,
-                         max_size=1 << 20, ping_interval=20, ping_timeout=20):
+                         max_size=1 << 20, ping_interval=20, ping_timeout=20, origins=[None]):
             log.info("Listening on %s:%s", self.host, self.port)
             await asyncio.Future()
 
