@@ -58,6 +58,7 @@ class RemoteClient(
             override fun onOpen(webSocket: WebSocket, response: Response) {
                 val auth = JSONObject().put("t", "auth").put("pin", pin)
                     .put("name", android.os.Build.MODEL ?: "Android")
+                    .put("any_size", true) // the pictures' size may change at any time
                 webSocket.send(auth.toString())
             }
 

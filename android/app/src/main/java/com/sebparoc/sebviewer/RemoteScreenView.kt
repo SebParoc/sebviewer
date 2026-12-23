@@ -3,8 +3,8 @@ package com.sebparoc.sebviewer
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.RectF
 import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.MotionEvent
@@ -49,7 +49,7 @@ class RemoteScreenView @JvmOverloads constructor(
     private var bitmap: Bitmap? = null
     private var shownBefore: Bitmap? = null
     private val view = Viewport()
-    private val matrix = Matrix()
+    private val place = RectF()
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
     private val hintPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -116,10 +116,9 @@ class RemoteScreenView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         val bmp = bitmap ?: return
-        matrix.reset()
-        matrix.postScale(view.scale, view.scale)
-        matrix.postTranslate(view.x, view.y)
-        canvas.drawBitmap(bmp, matrix, paint)
+        // into the place of the PC's screen, however many pixels this picture has
+        place.set(view.x, view.y, view.toScreenX(1f), view.toScreenY(1f))
+        canvas.drawBitmap(bmp, null, place, paint)
         if (trackpadMode) {
             // show where the pointer is, since the finger is not on it
             val px = view.toScreenX(cursorX)

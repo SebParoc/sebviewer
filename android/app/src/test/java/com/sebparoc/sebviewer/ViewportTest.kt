@@ -63,12 +63,38 @@ class ViewportTest {
     @Test fun `a zoom survives a sharper picture of the same screen`() {
         upright.zoomBy(3f, 200f, 1300f)
         val left = upright.toPictureX(0f)
-        val width = 1280 * upright.scale
+        val width = upright.toScreenX(1f) - upright.toScreenX(0f)
         upright.picture(1920, 1200)
-        assertEquals(width, 1920 * upright.scale, 0.5f)
-        assertEquals(left, upright.toPictureX(0f), 1e-3f)
+        assertEquals(width, upright.toScreenX(1f) - upright.toScreenX(0f), 0f)
+        assertEquals(left, upright.toPictureX(0f), 0f)
         upright.picture(1080, 1920) // another shape is another screen
         assertFalse(upright.zoomed)
+    }
+
+    // the host picks the width by what the connection can carry and rounds the height
+    @Test fun `sharper and coarser pictures of one screen move nothing`() {
+        for ((w, h) in listOf(1920 to 1080, 1366 to 768, 3440 to 1440, 5286 to 1080, 1080 to 2400)) {
+            val sizes = (320..w).map { it to Math.rint(h.toDouble() * it / w).toInt() }
+            for (first in listOf(sizes.first(), sizes[sizes.size / 3], sizes.last())) {
+                val v = Viewport().apply { picture(first.first, first.second); space(1080, 2520, 0, 0.5f, 0.5f) }
+                v.zoomBy(3f, 200f, 1300f)
+                val before = listOf(v.toScreenX(0f), v.toScreenY(0f), v.toScreenX(1f), v.toScreenY(1f))
+                for ((pw, ph) in sizes) {
+                    v.picture(pw, ph)
+                    assertEquals("$first, then $pw x $ph", before, listOf(v.toScreenX(0f), v.toScreenY(0f), v.toScreenX(1f), v.toScreenY(1f)))
+                }
+            }
+        }
+    }
+
+    @Test fun `another screen is fitted afresh`() {
+        for ((w, h) in listOf(1920 to 1080, 1280 to 1024, 800 to 1280)) {
+            val v = Viewport().apply { picture(1280, 800); space(1080, 2520, 0, 0.5f, 0.5f) }
+            v.zoomBy(3f, 200f, 1300f)
+            v.picture(w, h)
+            assertFalse(v.zoomed)
+            assertEquals(1080f, v.toScreenX(1f) - v.toScreenX(0f), 0.01f)
+        }
     }
 
     @Test fun `a zoom stays within one and eight times and within the picture`() {

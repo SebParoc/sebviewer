@@ -29,23 +29,24 @@ class Viewport {
         clamp()
     }
 
-    /** The picture has a new size. The same screen, sent sharper or coarser, stays where it is. */
+    /**
+     * A picture of this size came. The host may send the same screen sharper or coarser from one
+     * picture to the next, so only another shape counts as a change: all else here is measured in
+     * the size that came first, and nothing on the phone moves.
+     */
     fun picture(w: Int, h: Int) {
-        if (w == picW && h == picH) return
-        val sameShape = picW > 0 && abs(w.toFloat() / h - picW.toFloat() / picH) < 0.01f
-        val k = if (sameShape) picW.toFloat() / w else 1f
+        if (sameShape(w, h)) return
         picW = w; picH = h
         if (!ready) return
         fit = wholePicture()
-        if (sameShape && zoomed(scale * k)) {
-            scale *= k
-            clamp()
-        } else fit()
+        fit()
     }
 
-    private fun wholePicture() = min(width.toFloat() / picW, room.toFloat() / picH)
+    /** Both sizes were rounded to whole pixels, so their shapes may differ by that much. */
+    private fun sameShape(w: Int, h: Int) =
+        picW > 0 && abs(w.toLong() * picH - h.toLong() * picW) <= w + picW
 
-    private fun zoomed(s: Float) = s > fit * 1.001f
+    private fun wholePicture() = min(width.toFloat() / picW, room.toFloat() / picH)
 
     /**
      * The space for the picture changed. The [keyboard]'s height counts as room when it comes to size:
