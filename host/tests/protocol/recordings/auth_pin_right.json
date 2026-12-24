@@ -116,13 +116,13 @@
   ],
   "banner": [
    "========================================================",
-   "  SebViewer host <<VERSION>> on <<HOSTNAME>>",
+   "  S-viewer host <<VERSION>> on <<HOSTNAME>>",
    "========================================================",
    "  PIN : 1234",
    "  Port: <<PORT>>",
    "  On this network:",
    "<<ADDRESSES>>",
-   "  Open the SebViewer app, pick this PC (or type an address) and connect.",
+   "  Open the S-viewer app, pick this PC (or type an address) and connect.",
    "========================================================"
   ]
  }

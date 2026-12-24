@@ -1,6 +1,6 @@
 {
  "name": "cli_require_pin_env",
- "note": "SEBVIEWER_REQUIRE_PIN=1 does the same as --require-pin.",
+ "note": "S_VIEWER_REQUIRE_PIN=1 does the same as --require-pin.",
  "kind": "server",
  "steps": [
   {
@@ -33,7 +33,7 @@
   }
  ],
  "env": {
-  "SEBVIEWER_REQUIRE_PIN": "1"
+  "S_VIEWER_REQUIRE_PIN": "1"
  },
  "config": {
   "pin": "4321"
@@ -115,13 +115,13 @@
   ],
   "banner": [
    "========================================================",
-   "  SebViewer host <<VERSION>> on <<HOSTNAME>>",
+   "  S-viewer host <<VERSION>> on <<HOSTNAME>>",
    "========================================================",
    "  PIN : 4321",
    "  Port: <<PORT>>",
    "  On this network:",
    "<<ADDRESSES>>",
-   "  Open the SebViewer app, pick this PC (or type an address) and connect.",
+   "  Open the S-viewer app, pick this PC (or type an address) and connect.",
    "========================================================"
   ]
  }

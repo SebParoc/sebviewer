@@ -45,6 +45,16 @@ HOSTNAME = socket.gethostname()
 
 
 # ---------------------------------------------------------------- helpers
+def config_dir(host_cmd: list[str]) -> str:
+    """The Python host is from when this was called SebViewer, and keeps its settings there."""
+    return "sebviewer" if any("launch_python_host" in a for a in host_cmd) else "s-viewer"
+
+
+def both_names(env: dict) -> dict:
+    """The variables under the old name too, for the Python host."""
+    return env | {k.replace("S_VIEWER_", "SEBVIEWER_", 1): v for k, v in env.items() if k.startswith("S_VIEWER_")}
+
+
 def digest(v):
     if isinstance(v, str) and len(v) > LONG:
         return {"len": len(v), "sha256": hashlib.sha256(v.encode("utf-8", "surrogatepass")).hexdigest()}
@@ -121,8 +131,9 @@ class Placeholders:
         return v
 
     def text(self, s: str) -> str:
-        s = s.replace(f"SebViewer host {self.version} on {self.hostname}",
-                      "SebViewer host <<VERSION>> on <<HOSTNAME>>")
+        s = s.replace("SebViewer", "S-viewer")
+        s = s.replace(f"S-viewer host {self.version} on {self.hostname}",
+                      "S-viewer host <<VERSION>> on <<HOSTNAME>>")
         return re.sub(rf"^{re.escape(self.version)}$", "<<VERSION>>", s, flags=re.M)
 
 
@@ -269,18 +280,20 @@ class Run:
     # -------------------------------------------------------------- host
     def start_host(self) -> None:
         cfg_home = self.outdir / "config"
-        (cfg_home / "sebviewer").mkdir(parents=True, exist_ok=True)
+        cfg_dir = cfg_home / config_dir(self.host_cmd)
+        cfg_dir.mkdir(parents=True, exist_ok=True)
         if "config" in self.sc:
-            (cfg_home / "sebviewer" / "config.json").write_text(json.dumps(self.sc["config"]))
+            (cfg_dir / "config.json").write_text(json.dumps(self.sc["config"]))
         ctl = self.outdir / "ctl"
         if not ctl.exists():
             os.mkfifo(ctl)
         env = {k: v for k, v in os.environ.items()
-               if k not in ("SEBVIEWER_PORT", "SEBVIEWER_REQUIRE_PIN", "SEBVIEWER_BACKEND")}
-        env.update({"SEBVIEWER_FAKE_LOG": str(self.outdir / "calls.jsonl"),
-                    "SEBVIEWER_FAKE_CTL": str(ctl), "XDG_CONFIG_HOME": str(cfg_home),
+               if not k.startswith(("S_VIEWER_", "SEBVIEWER_"))}
+        env.update({"S_VIEWER_FAKE_LOG": str(self.outdir / "calls.jsonl"),
+                    "S_VIEWER_FAKE_CTL": str(ctl), "XDG_CONFIG_HOME": str(cfg_home),
                     "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUNBUFFERED": "1"})
         env.update(self.sc.get("env", {}))
+        env = both_names(env)
         args = self.host_cmd + ["--backend", "fake", "--bind", "127.0.0.1", "--port", str(self.port),
                                 "--no-discovery"] + self.sc.get("args", [])
         (self.outdir / "cmd.txt").write_text(shlex.join(args) + "\n")
@@ -421,7 +434,7 @@ class Run:
 
     async def execute(self) -> dict:
         self.outdir.mkdir(parents=True, exist_ok=True)
-        for f in ["calls.jsonl", "ctl"] + [f"config/sebviewer/{n}" for n in ("config.json", "config.tmp")]:
+        for f in ["calls.jsonl", "ctl"] + [f"config/{config_dir(self.host_cmd)}/{n}" for n in ("config.json", "config.tmp")]:
             try:
                 (self.outdir / f).unlink()
             except FileNotFoundError:
@@ -485,7 +498,7 @@ def banner(stdout: str) -> list[str]:
             out.append("<<ADDRESSES>>")
             skipping = True
             continue
-        if skipping and ln.startswith("  Open the SebViewer app"):
+        if skipping and ln.startswith("  Open the S-viewer app"):
             skipping = False
         ln = re.sub(r"^  Port: \d+$", "  Port: <<PORT>>", ln)
         if not skipping:
@@ -497,7 +510,7 @@ def banner(stdout: str) -> list[str]:
 def run_cli(sc: dict, host_cmd: list[str], outdir: Path, ph: Placeholders) -> dict:
     outdir.mkdir(parents=True, exist_ok=True)
     cfg_home = outdir / "config"
-    cfg_dir = cfg_home / "sebviewer"
+    cfg_dir = cfg_home / config_dir(host_cmd)
     if cfg_dir.exists():
         for f in cfg_dir.iterdir():
             f.unlink()
@@ -514,10 +527,11 @@ def run_cli(sc: dict, host_cmd: list[str], outdir: Path, ph: Placeholders) -> di
     results = []
     for r in sc["runs"]:
         env = {k: v for k, v in os.environ.items()
-               if k not in ("SEBVIEWER_PORT", "SEBVIEWER_REQUIRE_PIN", "SEBVIEWER_BACKEND")}
+               if not k.startswith(("S_VIEWER_", "SEBVIEWER_"))}
         env.update({"XDG_CONFIG_HOME": str(cfg_home), "PYTHONDONTWRITEBYTECODE": "1",
-                    "SEBVIEWER_FAKE_LOG": str(outdir / "calls.jsonl")})
+                    "S_VIEWER_FAKE_LOG": str(outdir / "calls.jsonl")})
         env.update(r.get("env", {}))
+        env = both_names(env)
         p = subprocess.run(host_cmd + ["--backend", "fake"] + r["args"], env=env, capture_output=True,
                            text=True, timeout=30, stdin=subprocess.DEVNULL)
         res = {"exit": p.returncode, "stdout": norm(p.stdout)}
@@ -721,7 +735,7 @@ def main() -> int:
     args = ap.parse_args()
 
     host_cmd = shlex.split(args.host)
-    out = Path(args.out) if args.out else Path(tempfile.mkdtemp(prefix="sebviewer-protocol-"))
+    out = Path(args.out) if args.out else Path(tempfile.mkdtemp(prefix="s-viewer-protocol-"))
 
     if args.mode == "show":
         for rec in load_recordings(args.names, args.set):

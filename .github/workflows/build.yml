@@ -22,7 +22,7 @@ jobs:
         run: gradle testDebugUnitTest assembleRelease --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: SebViewer-apk
+          name: S-viewer-apk
           path: android/app/build/outputs/apk/release/app-release.apk
 
   host:
@@ -57,5 +57,6 @@ jobs:
         run: |
           pip install -q websockets Pillow zeroconf qrcode
           cargo build --release --locked --features fake --target-dir target/fake
-          python tests/protocol/harness.py replay --set rust -j 4 --host target/fake/release/sebviewer-host --out "$RUNNER_TEMP/rust"
-          python tests/claude_tool.py target/fake/release/sebviewer-host
+          python tests/protocol/harness.py replay --set rust -j 4 --host target/fake/release/s-viewer-host --out "$RUNNER_TEMP/rust"
+          python tests/claude_tool.py target/fake/release/s-viewer-host
+          python tests/terminal.py target/fake/release/s-viewer-host

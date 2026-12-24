@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "SebViewer"
+rootProject.name = "S-viewer"
 include(":app")

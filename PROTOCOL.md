@@ -1,4 +1,12 @@
-# SebViewer host protocol (as the Python host 0.1.0 speaks it)
+# S-viewer host protocol
+
+The app has two kinds of connections: one for the PC's screen (sections 1 to 12), and one for its
+terminals, which is [the last section here](#the-terminal-since-011).
+
+What follows describes the screen's as the Python host 0.1.0 speaks it, with the names of then: up to
+0.10 S-viewer was called SebViewer. Since 0.11 the program is `s-viewer-host`, its settings are in
+`~/.config/s-viewer`, and its environment variables begin with `S_VIEWER_`. The announcement on the
+network is still `_sebviewer._tcp`, which the apps out there look for.
 
 The Rust host in `host/src/` speaks the same protocol. Where it differs on purpose, and why, is in
 [host/tests/protocol/README.md](host/tests/protocol/README.md#where-the-rust-host-differs-on-purpose).
@@ -15,7 +23,7 @@ Since 0.10 the Rust host fits the pictures to the link (`host/src/link.rs`):
   3 s; one that never acks still gets two every 3 s.
 
 This pins down what the Python host in `host/sebviewer_host/` does on the wire, on the command line and
-on the LAN, so that another host (the Rust `sebviewer-host`) can be proven to answer the released phone
+on the LAN, so that another host (the Rust `s-viewer-host`) can be proven to answer the released phone
 app the same way. Everything here was read from the code at commit `a94b400` and, where a recording is
 named, observed by replaying it against the Python host with the fake backend (see
 [Recordings](#recordings-and-how-to-replay)).
@@ -481,3 +489,103 @@ host that implements `--backend fake`.
   `fail(CloseCode.INTERNAL_ERROR, "keepalive ping timeout")` (`websockets/asyncio/connection.py:846-850`).
   These paths are under `~/.local/lib/python3.15/site-packages/websockets/` (the venv has system and user
   site-packages enabled, so that is the copy the host imports).
+
+---
+
+## The terminal (since 0.11)
+
+The panes of S-term on the PC, as text. A connection is for this from its first message on:
+
+```
+{"t":"auth", "only":"term", "pin":"1234", "name":"Pixel 7"}
+```
+
+It gets no pictures, the capture isn't started for it, and it can't move the mouse. The answer is a
+`hello` with `"term":1` and without a size; a host from before 0.11 answers with a plain one.
+
+**The PIN.** A terminal takes the PIN also where the host runs without `--require-pin`, because it can
+do anything the user can. Then the host makes one if there is none yet (`s-viewer-host --show-pin`).
+Only a phone that came to one of this PC's own Tailscale addresses needs none: that network is the
+user's own devices. Without a PIN the answer is `err` with `PIN needed for the terminal`, which counts
+as no failed try; a wrong one is as in section 2.
+
+Every message after that has `"t":"term"`, but for `ping` and `pong`, which are as in sections 3 and 4.
+What the phone wants is in `do`, what the PC says in `is`. A pane is known by `"PID:N"`: the process of
+its S-term window, and a number there.
+
+### Phone to PC
+
+| `do` | with | |
+|---|---|---|
+| `open` | `pane`, `cols`, `rows` | Show this pane, instead of the one before. It gets this size (20 to 300 by 4 to 200) while it is shown |
+| `close` | | Show none. The pane has its window's size again |
+| `size` | `cols`, `rows` | The phone was turned, or the text has another size |
+| `ack` | `n` | A `screen` has arrived. No more than two are sent ahead |
+| `back` | `epoch`, `from`, `to` | Older lines, from one number up to (not with) another. At most 400 come, the last of them |
+| `type` | `text` | As if typed, without Enter |
+| `say` | `text` | A line, or several as one text, and Enter |
+| `paste` | `text` | As a paste, without Enter |
+| `key` | `key`, `mods` | `Enter`, `Escape`, `Tab`, `Backspace`, `Delete`, `ArrowUp`…, `Home`, `End`, `PageUp`, `PageDown`, `F1`…, or one character. `mods` adds up 1 Shift, 2 Alt, 4 Ctrl |
+| `wheel` | `lines`, `col`, `row` | Up, or down below 0. For a program with `wheel` |
+| `tap` | `col`, `row` | A click. For a program with `tap` |
+| `answer` | `pane`, `menu`, `pick` | Picks an answer of an agent's question. `menu` has the `options` and `question` that were shown: if the agent asks something else by now, nothing is picked and an `error` says so |
+| `new` | `cwd`, `run` | Opens a pane in a folder and runs something in it; both may be missing. Starts S-term if it isn't running |
+
+### PC to phone
+
+`panes`, at the start and whenever something in it changes:
+
+```
+{"t":"term", "is":"panes", "state":"ok", "folders":[{"dir":"/home/me/site", "name":"site", "branch":"main"}],
+ "panes":[{"pane":"4711:3", "name":"Fix the login", "dir":"/home/me/site/src", "place":"site", "root":"/home/me/site", "branch":"main", "in":"src",
+           "tool":"claude", "hue":["#bb9af7","#7c4fc4"], "state":"blocked", "since":1766600000, "unseen":true, "msg":"May I run npm test?",
+           "menu":{"options":["1. Yes","2. No"], "question":["Do you want to proceed?"], "labels":["Yes","No"]}},
+          {"pane":"4711:4", "name":"Shell", "dir":"/home/me/site", …, "ran":"make", "runs":false, "code":2, "since":1766590000}]}
+```
+
+- `state` is `ok`, or why there are none: `closed` (S-term isn't running), `missing` (not installed),
+  `old` (an S-term that can't do this yet), `off` (*Panes in S-viewer* is off in its settings).
+- `folders` are good ones for a `new` pane.
+- An agent has `tool` (`claude`, `codex`, `agy`), its colour on a dark and a light ground, and `state`:
+  `idle`, `working`, `done`, `blocked`, `error`, or null when it says nothing.
+- A shell has the line it runs or ran last, whether it still `runs`, and how it ended.
+
+`screen`, for the open pane, when it changes:
+
+```
+{"t":"term", "is":"screen", "pane":"4711:4", "n":17, "epoch":3, "cols":48, "rows":36, "top":812, "first":0, "from":810,
+ "cursor":[815,2,"bar"], "alt":false, "wheel":false, "tap":false, "held":true, "lines":[…]}
+```
+
+- **Lines have numbers** that stay with them as they move up. `top` is the screen's first line, `first`
+  the oldest one there is. Only lines that changed are sent. From `from` on the phone then has them all;
+  those between the last screen's `top` and `from` went by unsent, and what it has of them is old.
+- **`epoch`** says which count that is. With another one everything from before is void: the size
+  changed (long lines break elsewhere), or a full-screen program came or went.
+- `alt`: a full-screen program. `wheel`, `tap`: it takes those. `cursor` (line, column, `block`, `bar` or
+  `line`) is null when hidden. `held` is false once the pane was used at the PC and has its size there;
+  anything the phone does with it, or `size`, takes it back.
+
+A line is `[number, goes on in the next one (0 or 1), run, run, …]`, without blanks at its end. A run is
+`[text]`, or `[text, colour, ground, style]`, or `[text, colour, ground, style, columns]` where a
+character doesn't take one column. Colours: -1 is the theme's, 0 to 255 the terminal's palette, and from
+`1<<24` on `0xRRGGBB`. Style adds up 1 bold, 2 faint, 4 italic, 8 underlined, 16 colours swapped, 32
+struck out.
+
+| `is` | with | |
+|---|---|---|
+| `back` | `pane`, `epoch`, `from`, `to`, `first`, `lines` | The older lines asked for. For an epoch that is over nothing comes |
+| `opened` | `pane` | The `new` pane |
+| `gone` | `pane` | The open one was closed (or isn't there) |
+| `error` | `msg` | In words for the user |
+
+When the connection is lost, the pane keeps the phone's size for a minute, for a phone that changes
+networks.
+
+### S-term's side
+
+The host connects to each S-term window on `$XDG_RUNTIME_DIR/s-term/windows/PID.sock` and sends the
+line `phone`. The answer is `{"t":"term","is":"ready","v":1,…}`, or `"is":"off"` and the end; an S-term
+that can't do this yet just hangs up. From then on both sides send the messages above, a line each. The host
+makes one list of all windows' panes (which is where `state` comes from), and passes the rest on to the
+window it is for.

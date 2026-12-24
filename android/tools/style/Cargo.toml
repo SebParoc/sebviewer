@@ -1,5 +1,5 @@
 [package]
-name = "sebviewer-style"
+name = "s-viewer-style"
 version = "0.1.0"
 edition = "2021"
 description = "Writes the phone app's colours, type, icons, mark and fonts from s-style, the S-apps' shared look"

@@ -20,7 +20,7 @@ struct Screen {
     fail_start: bool,
     animate: bool,
     drawn: Option<Arc<Frame>>,
-    /// A real picture instead of the plain one (`SEBVIEWER_FAKE_RAW`: BGRx, `width` x `height`). While
+    /// A real picture instead of the plain one (`S_VIEWER_FAKE_RAW`: BGRx, `width` x `height`). While
     /// it is animated it scrolls, and its generation is the clock: 256 steps of 50 ms.
     raw: Option<Vec<u8>>,
 }
@@ -36,8 +36,8 @@ pub struct FakeBackend(Arc<Shared>);
 
 impl FakeBackend {
     pub fn new() -> Result<FakeBackend> {
-        let path = std::env::var_os("SEBVIEWER_FAKE_LOG").context("SEBVIEWER_FAKE_LOG is not set")?;
-        let raw = std::env::var_os("SEBVIEWER_FAKE_RAW").map(std::fs::read).transpose()?;
+        let path = std::env::var_os("S_VIEWER_FAKE_LOG").context("S_VIEWER_FAKE_LOG is not set")?;
+        let raw = std::env::var_os("S_VIEWER_FAKE_RAW").map(std::fs::read).transpose()?;
         let size = if raw.is_some() { (1920, 1200) } else { (1600, 1000) };
         let shared = Arc::new(Shared {
             screen: Mutex::new(Screen {
@@ -55,7 +55,7 @@ impl FakeBackend {
             began: Instant::now(),
             on_clipboard: Mutex::default(),
         });
-        if let Some(ctl) = std::env::var_os("SEBVIEWER_FAKE_CTL") {
+        if let Some(ctl) = std::env::var_os("S_VIEWER_FAKE_CTL") {
             // read and write: opening never blocks and there is never an end of file
             let fifo = OpenOptions::new().read(true).write(true).open(ctl)?;
             let s = shared.clone();

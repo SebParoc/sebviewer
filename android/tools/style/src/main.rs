@@ -29,6 +29,9 @@ const ICONS: &[(&str, Icon)] = &[
     ("arrow_down", Icon::ArrowDown),
     ("arrow_left", Icon::ArrowLeft),
     ("arrow_right", Icon::ArrowRight),
+    ("terminal", Icon::Terminal),
+    ("sparkle", Icon::Sparkle),
+    ("folder", Icon::Folder),
 ];
 
 const FONTS: &[(&str, &str)] = &[
@@ -50,6 +53,10 @@ fn straight(c: Color32) -> [u8; 4] {
 fn kt(c: Color32) -> String {
     let [a, r, g, b] = straight(c);
     format!("Color(0x{a:02X}{r:02X}{g:02X}{b:02X})")
+}
+
+fn rgb(c: s_style::theme::Rgb) -> String {
+    kt(Color32::from_rgb(c.r, c.g, c.b))
 }
 
 fn hex(c: Color32) -> String {
@@ -77,6 +84,10 @@ fn kt_theme(id: &str, name: &str) -> String {
         format!("warning = {},", kt_tone(&n.warning)),
         format!("bad = {},", kt_tone(&n.bad)),
         format!("markFrom = {}, markTo = {},", kt(t.accent), kt(t.accent2)),
+        format!("term = Shell(ground = {}, ink = {}, cursor = {}, palette = listOf(", rgb(t.bg), rgb(t.fg), rgb(t.cursor)),
+        format!("    {},", t.palette[..8].iter().map(|c| rgb(*c)).collect::<Vec<_>>().join(", ")),
+        format!("    {},", t.palette[8..].iter().map(|c| rgb(*c)).collect::<Vec<_>>().join(", ")),
+        ")),".to_string(),
     ];
     let body: String = rows.iter().map(|r| format!("        {r}\n")).collect();
     format!("    Tokens(\n{body}    ),\n")
@@ -106,7 +117,7 @@ fn kt_role(name: &str, r: &Role) -> String {
 fn tokens_kt() -> String {
     let mut o = String::from(
         "// Written by android/tools/style from the s-style crate: run it again, don't edit.\n\
-         package com.sebparoc.sebviewer.ui\n\n\
+         package com.sebparoc.sviewer.ui\n\n\
          import androidx.compose.animation.core.SpringSpec\n\
          import androidx.compose.animation.core.spring\n\
          import androidx.compose.runtime.Immutable\n\
@@ -117,10 +128,13 @@ fn tokens_kt() -> String {
          import androidx.compose.ui.text.font.FontWeight\n\
          import androidx.compose.ui.unit.dp\n\
          import androidx.compose.ui.unit.sp\n\
-         import com.sebparoc.sebviewer.R\n\n\
+         import com.sebparoc.sviewer.R\n\n\
          /** A colour with a meaning: as a fill, the ink on that fill, as text, and as a tint. */\n\
          @Immutable\n\
          data class Tone(val fill: Color, val on: Color, val fg: Color, val soft: Color)\n\n\
+         /** A terminal's colours, as S-term has them: the ground, plain text, the cursor and the 16 of the palette. */\n\
+         @Immutable\n\
+         data class Shell(val ground: Color, val ink: Color, val cursor: Color, val palette: List<Color>)\n\n\
          /** One of s-style's themes. Surfaces by height, inks by importance (7, 5.5 and 4.5:1). */\n\
          @Immutable\n\
          data class Tokens(\n\
@@ -135,6 +149,7 @@ fn tokens_kt() -> String {
          \x20   val accent: Tone, val good: Tone, val warning: Tone, val bad: Tone,\n\
          \x20   /** The scorpion mark's gradient. */\n\
          \x20   val markFrom: Color, val markTo: Color,\n\
+         \x20   val term: Shell,\n\
          )\n\n",
     );
     o += &format!("const val DEFAULT_THEME = \"{DEFAULT}\"\n\nval Themes: List<Tokens> = listOf(\n");
@@ -271,7 +286,7 @@ fn mark_png() -> Result<Vec<u8>, String> {
 
 fn outputs(root: &Path) -> Result<Vec<(String, Vec<u8>)>, String> {
     let mut v = vec![
-        ("java/com/sebparoc/sebviewer/ui/Tokens.kt".to_string(), tokens_kt().into_bytes()),
+        ("java/com/sebparoc/sviewer/ui/Tokens.kt".to_string(), tokens_kt().into_bytes()),
         ("res/values/colors.xml".to_string(), colors_xml().into_bytes()),
         ("res/drawable-nodpi/mark.png".to_string(), mark_png()?),
     ];
@@ -315,7 +330,7 @@ fn main() {
         Ok(stale) if check && stale > 0 => std::process::exit(1),
         Ok(_) => {}
         Err(e) => {
-            eprintln!("sebviewer-style: {e}");
+            eprintln!("s-viewer-style: {e}");
             std::process::exit(2);
         }
     }

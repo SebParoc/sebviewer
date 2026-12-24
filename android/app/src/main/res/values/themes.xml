@@ -1,12 +1,12 @@
 <resources>
     <!-- The window before Compose draws; everything else about the look is in ui/Tokens.kt. -->
-    <style name="Theme.SebViewer" parent="android:Theme.Material.NoActionBar">
+    <style name="Theme.SViewer" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/window</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 
-    <style name="Theme.SebViewer.Remote">
+    <style name="Theme.SViewer.Remote">
         <item name="android:windowBackground">@android:color/black</item>
         <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="27" xmlns:tools="http://schemas.android.com/tools">shortEdges</item>
     </style>

@@ -1,4 +1,4 @@
-//! `sebviewer-host --mcp`: gives Claude the screen as two tools, over the Model Context Protocol
+//! `s-viewer-host --mcp`: gives Claude the screen as two tools, over the Model Context Protocol
 //! on standard input and output. It only passes requests on to the running host (claude.rs), so
 //! stopping the host also takes the screen away from Claude.
 
@@ -16,7 +16,7 @@ use crate::claude::socket_path;
 const VERSIONS: &[&str] = &["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 
 const INSTRUCTIONS: &str = "\
-The real screen, mouse and keyboard of the user's PC, through their SebViewer host. The user is often away from the PC, writing or \
+The real screen, mouse and keyboard of the user's PC, through their S-viewer host. The user is often away from the PC, writing or \
 dictating from their phone, and may be watching the same screen there.
 - Look first, act, and check the picture that act returns before saying that something worked.
 - Coordinates are pixels of the whole picture from look or act. For small text, look again with a region.
@@ -103,7 +103,7 @@ pub fn run(port: u16) -> Result<()> {
                 Ok(json!({
                     "protocolVersion": version,
                     "capabilities": {"tools": {}},
-                    "serverInfo": {"name": "sebviewer", "title": "SebViewer", "version": crate::VERSION},
+                    "serverInfo": {"name": "s-viewer", "title": "S-viewer", "version": crate::VERSION},
                     "instructions": INSTRUCTIONS
                 }))
             }
@@ -144,7 +144,7 @@ pub fn run(port: u16) -> Result<()> {
 fn call(port: u16, request: &Value, id: &str, calls: &Calls) -> Result<Option<Value>> {
     let path = socket_path(port).context("XDG_RUNTIME_DIR is not set")?;
     let mut stream = UnixStream::connect(&path)
-        .context("SebViewer isn't running on this PC. The user can start it with: sebviewer-host --require-pin")?;
+        .context("S-viewer isn't running on this PC. The user can start it with: s-viewer-host --require-pin")?;
     calls.lock().unwrap().insert(id.to_owned(), stream.try_clone()?);
     let mut line = String::new();
     let read =
@@ -153,7 +153,7 @@ fn call(port: u16, request: &Value, id: &str, calls: &Calls) -> Result<Option<Va
         return Ok(None);
     }
     read?;
-    Ok(Some(serde_json::from_str(&line).context("SebViewer stopped before it answered")?))
+    Ok(Some(serde_json::from_str(&line).context("S-viewer stopped before it answered")?))
 }
 
 fn content(reply: Result<Value>) -> Value {

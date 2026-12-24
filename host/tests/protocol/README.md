@@ -18,7 +18,7 @@ protocol itself; this file explains the harness.
 ```bash
 PY=/path/to/venv/bin/python            # needs websockets (and Pillow for the frame marker)
 $PY harness.py replay --out RUNDIR                                   # every recording, Python host
-$PY harness.py replay --set rust --host target/fake/release/sebviewer-host --out RUNDIR   # the Rust host
+$PY harness.py replay --set rust --host target/fake/release/s-viewer-host --out RUNDIR   # the Rust host
 $PY harness.py replay --skip-slow auth_pin_wrong two_clients          # a few, without the slow ones
 $PY harness.py record --out RUNDIR [NAME...]                          # (re)record from scenarios.py
 $PY harness.py record --set rust --host ... [NAME...]                  # the Rust host's own recordings
@@ -67,9 +67,12 @@ with these environment variables:
 
 | Variable | Meaning |
 | --- | --- |
-| `SEBVIEWER_FAKE_LOG` | path of the call log to append to (JSON lines, below). Required with `--backend fake`. |
-| `SEBVIEWER_FAKE_CTL` | path of a FIFO the harness has created; the fake reads control commands from it. Open it read-write (`O_RDWR`), so opening never blocks and the fake never sees end-of-file. |
-| `XDG_CONFIG_HOME` | a private directory: the host must take `config.json` from `$XDG_CONFIG_HOME/sebviewer/` |
+| `S_VIEWER_FAKE_LOG` | path of the call log to append to (JSON lines, below). Required with `--backend fake`. |
+| `S_VIEWER_FAKE_CTL` | path of a FIFO the harness has created; the fake reads control commands from it. Open it read-write (`O_RDWR`), so opening never blocks and the fake never sees end-of-file. |
+| `XDG_CONFIG_HOME` | a private directory: the host must take `config.json` from `$XDG_CONFIG_HOME/s-viewer/` |
+
+The Python host is from when this was called SebViewer: for it the harness uses the old folder and the old names
+(`SEBVIEWER_…`), and reads its banner with the new one.
 
 The Python host's `--backend` choices do not include `fake`; `launch_python_host.py` takes it out of
 the command line and replaces `sebviewer_host.backends.create_backend`. A host started with

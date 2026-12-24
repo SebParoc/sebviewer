@@ -412,9 +412,9 @@ scenario("cli_require_pin_config", "--require-pin uses the PIN saved in config.j
           connect("b"), auth("b", "1234"), wait_close("b")],
          args=["--require-pin"], config={"pin": 4321}, banner=True)
 
-scenario("cli_require_pin_env", "SEBVIEWER_REQUIRE_PIN=1 does the same as --require-pin.",
+scenario("cli_require_pin_env", "S_VIEWER_REQUIRE_PIN=1 does the same as --require-pin.",
          [connect("a"), auth("a", "4321"), wait_text("a", "hello"), wait_frames("a")],
-         env={"SEBVIEWER_REQUIRE_PIN": "1"}, config={"pin": "4321"}, banner=True)
+         env={"S_VIEWER_REQUIRE_PIN": "1"}, config={"pin": "4321"}, banner=True)
 
 SCENARIOS = S
 

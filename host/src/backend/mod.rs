@@ -87,7 +87,7 @@ pub fn create(kind: Kind, rt: &tokio::runtime::Handle) -> Result<Arc<dyn Backend
         log::info!("Using the X11 backend");
         return Ok(Arc::new(x11::X11Backend::new()));
     }
-    if env("SEBVIEWER_BACKEND") != "portal" && mutter::available(rt) {
+    if env("S_VIEWER_BACKEND") != "portal" && mutter::available(rt) {
         log::info!("GNOME detected: using Mutter's remote desktop API (no dialog)");
         return Ok(Arc::new(mutter::MutterBackend::new(rt.clone())));
     }

@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">SebViewer</string>
+    <string name="app_name">S-viewer</string>
 
     <!-- the PCs -->
     <string name="head_none">Looking for your PC</string>
@@ -9,7 +9,7 @@
     <string name="head_silent">%1$s doesn\'t answer</string>
     <string name="head_silent_many">No PC answers</string>
     <string name="lead_none">Start the host on your PC. On the same Wi-Fi it appears here by itself.</string>
-    <string name="lead_some">Tap to see its screen, hold for more.</string>
+    <string name="lead_some">See its screen, or work in its terminals.</string>
     <string name="on_this_wifi">On this Wi-Fi</string>
     <string name="online">Ready</string>
     <string name="offline">No answer</string>
@@ -19,6 +19,8 @@
     <string name="port_hint">Port</string>
     <string name="remote_hint">Away from home? Install Tailscale on the phone, sign in with the PC\'s account, and enter the PC\'s Tailscale name or 100.x address.</string>
     <string name="connect">Connect</string>
+    <string name="pc_screen">Screen</string>
+    <string name="terminal">Terminal</string>
     <string name="forget">Forget this PC</string>
     <string name="look">Look</string>
 
@@ -28,15 +30,17 @@
     <string name="leave">Leave</string>
     <string name="try_again">Try again</string>
     <string name="failed_title">Can\'t reach %1$s</string>
-    <string name="trouble_refused">The PC is there, but nothing answers on this port. Is sebviewer-host running?</string>
+    <string name="trouble_refused">The PC is there, but nothing answers on this port. Is s-viewer-host running?</string>
     <string name="trouble_silent">No answer. Is the PC on, and on the same network as the phone?</string>
     <string name="trouble_name">There is no PC called %1$s. For a Tailscale name, check that Tailscale is on.</string>
     <string name="trouble_route">This network doesn\'t lead to the PC. Is the Wi-Fi or Tailscale on?</string>
-    <string name="trouble_other">Something answers at this address, but it isn\'t SebViewer.</string>
+    <string name="trouble_other">Something answers at this address, but it isn\'t S-viewer.</string>
+    <string name="trouble_old_host">S-viewer on the PC is too old for the terminal. Update it there: run its install command again.</string>
     <string name="trouble_ended">The connection ended.</string>
     <string name="pin_title">PIN for %1$s</string>
     <string name="pin_hint">PIN</string>
     <string name="pin_where">The host shows it when it starts. The phone will remember it.</string>
+    <string name="pin_terminal">A terminal can do anything on the PC, so it takes the PIN also at home. To see it, run s-viewer-host --show-pin on the PC. The phone will remember it.</string>
     <string name="pin_wrong">That isn\'t the PIN.</string>
     <string name="pin_locked">%1$s.</string>
 
@@ -72,6 +76,57 @@
     <string name="clip_pasted">Pasted: %1$s</string>
     <string name="clip_synced">Phone\'s clipboard is on the PC</string>
     <string name="clip_copied">Copied from the PC: %1$s</string>
+
+    <!-- the terminal: S-term's panes -->
+    <string name="open_terminal">Open the terminal</string>
+    <string name="open_screen">See the PC\'s screen</string>
+    <string name="all_terminals">All terminals</string>
+    <string name="term_looking">Looking at your terminals</string>
+    <string name="term_none">No terminal is open</string>
+    <string name="term_asks">%1$s asks you something</string>
+    <string name="term_ask">%1$d agents ask you something</string>
+    <plurals name="term_work">
+        <item quantity="one">%1$d agent is at work</item>
+        <item quantity="other">%1$d agents are at work</item>
+    </plurals>
+    <plurals name="term_open">
+        <item quantity="one">%1$d terminal is open</item>
+        <item quantity="other">%1$d terminals are open</item>
+    </plurals>
+    <string name="term_closed">S-term isn\'t running on the PC. A new terminal starts it there.</string>
+    <string name="term_missing">The terminals here are those of S-term, and it isn\'t installed on the PC: github.com/SebParoc/s-term</string>
+    <string name="term_old">S-term on the PC is too old for this. Update it, then close and open it there.</string>
+    <string name="term_off">S-term on the PC doesn\'t share its terminals. In its settings, under Terminal, turn on \"Panes in S-viewer\".</string>
+    <string name="elsewhere">Elsewhere</string>
+    <string name="term_new">New terminal</string>
+    <string name="term_opening">Opening…</string>
+    <string name="term_gone">That terminal was closed</string>
+    <string name="term_taken">In use at the PC</string>
+    <string name="term_fit">Fit to the phone</string>
+    <string name="to_end">Back to the end</string>
+    <string name="others_ask">%1$d more asking</string>
+    <string name="shell">Shell</string>
+    <string name="agent_asks">Asks</string>
+    <string name="agent_works">Working</string>
+    <string name="agent_done">Done</string>
+    <string name="agent_error">Error</string>
+    <string name="agent_ready">Ready</string>
+    <string name="shell_runs">Running</string>
+    <string name="shell_ready">Ready</string>
+    <string name="shell_ended">Ended</string>
+    <string name="shell_failed">Failed (%1$d)</string>
+    <string name="ago_now">now</string>
+    <string name="ago_min">%1$d min</string>
+    <string name="ago_h">%1$d h</string>
+    <string name="ago_d">%1$d d</string>
+    <string name="write_agent">Write to the agent</string>
+    <string name="write_shell">Command</string>
+    <string name="type_directly">Send each key at once</string>
+    <string name="typing_directly">Each key goes to the PC at once</string>
+    <string name="send">Send</string>
+    <string name="key_enter">Enter</string>
+    <string name="copied">Copied</string>
+    <string name="no_browser">There is no app here for this address</string>
 
     <!-- gestures: the hand, and what the PC gets -->
     <string name="gestures_title">Gestures</string>

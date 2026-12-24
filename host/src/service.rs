@@ -8,7 +8,7 @@ use anyhow::{Context, Result};
 
 use crate::config;
 
-const NAME: &str = "sebviewer-host.service";
+const NAME: &str = "s-viewer-host.service";
 
 fn unit_file() -> PathBuf {
     config::home().join(".config/systemd/user").join(NAME)
@@ -36,7 +36,7 @@ fn unit(exe: &str, args: &[String]) -> String {
     let command: Vec<String> = std::iter::once(exe).chain(args.iter().map(String::as_str)).map(quote).collect();
     format!(
         "[Unit]\n\
-         Description=SebViewer host (remote control from the SebViewer app)\n\
+         Description=S-viewer host (remote control from the S-viewer app)\n\
          After=graphical-session.target\n\
          PartOf=graphical-session.target\n\n\
          [Service]\n\
@@ -80,8 +80,8 @@ mod tests {
 
     #[test]
     fn keeps_the_options() {
-        let u = unit("/home/me/.local/bin/sebviewer-host", &["--port".into(), "7788".into(), "--require-pin".into()]);
-        assert!(u.contains("\nExecStart=/home/me/.local/bin/sebviewer-host --port 7788 --require-pin\n"), "{u}");
+        let u = unit("/home/me/.local/bin/s-viewer-host", &["--port".into(), "7788".into(), "--require-pin".into()]);
+        assert!(u.contains("\nExecStart=/home/me/.local/bin/s-viewer-host --port 7788 --require-pin\n"), "{u}");
     }
 
     #[test]

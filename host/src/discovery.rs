@@ -10,6 +10,7 @@ use mdns_sd::{IfKind, ServiceDaemon, ServiceInfo};
 
 use crate::net::lan_ipv4;
 
+/// The name from before the app was called S-viewer: the phone apps look for it, and nobody sees it.
 const SERVICE_TYPE: &str = "_sebviewer._tcp.local.";
 /// DHCP and Wi-Fi changes happen while the host runs.
 const REFRESH: Duration = Duration::from_secs(10);
@@ -91,13 +92,13 @@ fn goodbye(daemon: &ServiceDaemon, fullname: &str) {
 /// What the app shows if it can't read the full name: letters, digits, `-`, `_` and spaces.
 fn safe_name(hostname: &str) -> String {
     let s: String = hostname.chars().filter(|c| c.is_alphanumeric() || "-_ ".contains(*c)).take(40).collect();
-    if s.is_empty() { "sebviewer".into() } else { s }
+    if s.is_empty() { "s-viewer".into() } else { s }
 }
 
 fn service(port: u16, hostname: &str, addrs: &[(String, Ipv4Addr)]) -> Result<ServiceInfo> {
     let safe = safe_name(hostname);
     // Not the PC's own `<hostname>.local`: that name is Avahi's to answer for.
-    let target = format!("sebviewer-{}.local.", safe.replace(' ', "-"));
+    let target = format!("s-viewer-{}.local.", safe.replace(' ', "-"));
     let ips: Vec<IpAddr> = addrs.iter().map(|(_, a)| IpAddr::V4(*a)).collect();
     let txt = [("name", hostname), ("ver", "1")];
     Ok(ServiceInfo::new(SERVICE_TYPE, &safe, &target, &ips[..], port, &txt[..])?)
@@ -111,7 +112,7 @@ mod tests {
     fn names() {
         assert_eq!(safe_name("fedora-1"), "fedora-1");
         assert_eq!(safe_name("Señor's PC (2)"), "Señors PC 2");
-        assert_eq!(safe_name("..."), "sebviewer");
+        assert_eq!(safe_name("..."), "s-viewer");
         assert_eq!(safe_name(&"x".repeat(60)).len(), 40);
     }
 
@@ -123,6 +124,6 @@ mod tests {
         assert_eq!(s.get_port(), 7788);
         assert_eq!(s.get_property_val_str("name"), Some("my pc"));
         assert_eq!(s.get_property_val_str("ver"), Some("1"));
-        assert_eq!(s.get_hostname(), "sebviewer-my-pc.local.");
+        assert_eq!(s.get_hostname(), "s-viewer-my-pc.local.");
     }
 }

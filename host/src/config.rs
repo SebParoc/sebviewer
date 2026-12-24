@@ -1,4 +1,4 @@
-//! Settings kept in `~/.config/sebviewer/config.json`: the PIN and the portal's restore token.
+//! Settings kept in `~/.config/s-viewer/config.json`: the PIN and the portal's restore token.
 
 use std::fs;
 use std::io::Write;
@@ -15,12 +15,30 @@ pub fn home() -> PathBuf {
     std::env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| "/".into())
 }
 
-pub fn file() -> PathBuf {
+fn configs() -> PathBuf {
     std::env::var_os("XDG_CONFIG_HOME")
         .filter(|v| !v.is_empty())
         .map(PathBuf::from)
         .unwrap_or_else(|| home().join(".config"))
-        .join("sebviewer/config.json")
+}
+
+pub fn file() -> PathBuf {
+    configs().join("s-viewer/config.json")
+}
+
+/// Up to 0.10 the program was called SebViewer, and so was the folder with its PIN.
+pub fn move_old() {
+    move_from(&configs());
+}
+
+fn move_from(configs: &Path) {
+    let (old, new) = (configs.join("sebviewer"), configs.join("s-viewer"));
+    if old.is_dir() && !new.exists() {
+        match fs::rename(&old, &new) {
+            Ok(()) => log::info!("{} is now {}", old.display(), new.display()),
+            Err(e) => log::warn!("{} could not be moved to {}: {e}", old.display(), new.display()),
+        }
+    }
 }
 
 pub fn load() -> Config {
@@ -103,7 +121,7 @@ mod tests {
     use std::os::unix::fs::PermissionsExt;
 
     fn dir(name: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("sebviewer-test-{}-{name}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("s-viewer-test-{}-{name}", std::process::id()));
         let _ = fs::remove_dir_all(&d);
         d
     }
@@ -120,6 +138,21 @@ mod tests {
         assert_eq!(back, cfg);
         assert_eq!(saved_pin(&back).as_deref(), Some("4321"));
         assert_eq!(fs::metadata(&f).unwrap().permissions().mode() & 0o777, 0o600);
+        fs::remove_dir_all(d).unwrap();
+    }
+
+    #[test]
+    fn the_old_folder_moves_once() {
+        let d = dir("moved");
+        fs::create_dir_all(d.join("sebviewer")).unwrap();
+        fs::write(d.join("sebviewer/config.json"), r#"{"pin": "123456"}"#).unwrap();
+        move_from(&d);
+        assert_eq!(saved_pin(&load_from(&d.join("s-viewer/config.json"))).as_deref(), Some("123456"));
+        assert!(!d.join("sebviewer").exists());
+        // An older host ran again and made its folder anew: this one's stays.
+        fs::create_dir_all(d.join("sebviewer")).unwrap();
+        move_from(&d);
+        assert!(d.join("sebviewer").exists() && d.join("s-viewer/config.json").exists());
         fs::remove_dir_all(d).unwrap();
     }
 

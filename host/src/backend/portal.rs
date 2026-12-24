@@ -69,7 +69,7 @@ pub struct PortalBackend {
 
 fn token() -> String {
     static COUNT: AtomicU32 = AtomicU32::new(1);
-    format!("sebviewer{}_{}", std::process::id(), COUNT.fetch_add(1, Relaxed))
+    format!("s_viewer{}_{}", std::process::id(), COUNT.fetch_add(1, Relaxed))
 }
 
 async fn call<B>(conn: &Connection, path: &str, iface: &str, method: &str, body: &B) -> Result<Message>

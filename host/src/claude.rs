@@ -1,4 +1,4 @@
-//! Lets Claude see and use the screen: a socket only this user can open, for `sebviewer-host --mcp`
+//! Lets Claude see and use the screen: a socket only this user can open, for `s-viewer-host --mcp`
 //! (mcp.rs). One request and one answer for each connection, as lines of JSON. Closing the
 //! connection stops what is under way, and so does touching the phone.
 
@@ -36,7 +36,7 @@ type Frames = watch::Receiver<Option<Arc<Frame>>>;
 
 pub fn socket_path(port: u16) -> Option<PathBuf> {
     let dir = std::env::var_os("XDG_RUNTIME_DIR").filter(|d| !d.is_empty())?;
-    Some(PathBuf::from(dir).join(format!("sebviewer-{port}.sock")))
+    Some(PathBuf::from(dir).join(format!("s-viewer-{port}.sock")))
 }
 
 /// Listens until the program ends.

@@ -1,8 +1,8 @@
-"""Claude's tool (`sebviewer-host --mcp`) against a host with the made-up screen: `claude_tool.py HOST`."""
+"""Claude's tool (`s-viewer-host --mcp`) against a host with the made-up screen: `claude_tool.py HOST`."""
 import asyncio, base64, io, json, os, subprocess, sys, tempfile, threading, time, queue, socket
 from PIL import Image
 host = sys.argv[1]; d = tempfile.mkdtemp(); os.mkfifo(d + "/ctl")
-env = dict(os.environ, SEBVIEWER_FAKE_LOG=d + "/log", SEBVIEWER_FAKE_CTL=d + "/ctl", XDG_CONFIG_HOME=d, XDG_RUNTIME_DIR=d, DBUS_SESSION_BUS_ADDRESS="unix:path=/nonexistent")
+env = dict(os.environ, S_VIEWER_FAKE_LOG=d + "/log", S_VIEWER_FAKE_CTL=d + "/ctl", XDG_CONFIG_HOME=d, XDG_RUNTIME_DIR=d, DBUS_SESSION_BUS_ADDRESS="unix:path=/nonexistent")
 n = [0, 0]
 def check(name, ok, detail=""):
     n[0] += 1; n[1] += bool(ok); print("PASS" if ok else "FAIL", name, detail if not ok else "")
@@ -25,7 +25,7 @@ check("two tools", [t["name"] for t in m.ask("tools/list")["result"]["tools"]] =
 r = m.tool("look"); check("says so when the host isn't running", r.get("isError") and "isn't running" in r["content"][0]["text"], r)
 h = subprocess.Popen([host, "--backend", "fake", "--bind", "127.0.0.1", "--port", "18990", "--no-discovery"], env=env, stdout=open(d + "/out", "w"), stderr=subprocess.STDOUT); time.sleep(1)
 try:
-    sock = d + "/sebviewer-18990.sock"; check("socket only for the user", oct(os.stat(sock).st_mode)[-3:] == "600")
+    sock = d + "/s-viewer-18990.sock"; check("socket only for the user", oct(os.stat(sock).st_mode)[-3:] == "600")
     t = time.time(); r = m.tool("look"); check("look", not r.get("isError") and size(r) == (1280, 800), str(r)[:200]); print("     look took %.0f ms" % ((time.time() - t) * 1000))
     r = m.tool("look", region=[0, 0, 640, 400]); check("look closer", abs(size(r)[0] - 801) < 3, size(r))
     k = len(calls()); t = time.time()

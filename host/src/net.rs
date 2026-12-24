@@ -1,7 +1,7 @@
 //! This PC's addresses: on the local network and on Tailscale.
 
 use std::io::Read;
-use std::net::Ipv4Addr;
+use std::net::{IpAddr, Ipv4Addr};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
@@ -12,12 +12,20 @@ fn is_tailscale(a: Ipv4Addr) -> bool {
     first == 100 && (64..=127).contains(&second)
 }
 
+/// Whether `mine`, the address of this PC a phone connected to, is the one on Tailscale: only the user's own devices, and those
+/// they share the PC with, can reach it. (100.64.0.0/10 alone isn't proof: some providers give such addresses to their customers.)
+pub fn on_tailscale(mine: IpAddr) -> bool {
+    let mine = mine.to_canonical();
+    let found = if_addrs::get_if_addrs().unwrap_or_default();
+    found.iter().any(|i| i.ip() == mine && i.name.starts_with("tailscale"))
+}
+
 /// (interface, address), without Tailscale and virtual (Docker, VM, VPN) interfaces: a phone on
 /// the Wi-Fi can't reach those.
 pub fn lan_ipv4() -> Vec<(String, Ipv4Addr)> {
     let mut found: Vec<(String, Ipv4Addr)> = vec![];
     for i in if_addrs::get_if_addrs().unwrap_or_default() {
-        if let std::net::IpAddr::V4(a) = i.ip()
+        if let IpAddr::V4(a) = i.ip()
             && !a.is_loopback()
             && !is_tailscale(a)
             && !VIRTUAL.iter().any(|v| i.name.starts_with(v))
@@ -98,6 +106,12 @@ mod tests {
         assert!(is_tailscale(Ipv4Addr::new(100, 127, 255, 1)));
         assert!(!is_tailscale(Ipv4Addr::new(100, 128, 0, 1)));
         assert!(!is_tailscale(Ipv4Addr::new(192, 168, 1, 1)));
+    }
+
+    #[test]
+    fn only_tailscales_own_interface_counts() {
+        assert!(!on_tailscale(Ipv4Addr::LOCALHOST.into()));
+        assert!(!on_tailscale(Ipv4Addr::new(100, 64, 0, 1).into()) || tailscale().is_some());
     }
 
     #[test]

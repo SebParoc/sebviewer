@@ -11,7 +11,7 @@ struct Stderr {
 
 impl Log for Stderr {
     fn enabled(&self, m: &Metadata<'_>) -> bool {
-        let limit = match (m.target().starts_with("sebviewer_host"), self.verbose) {
+        let limit = match (m.target().starts_with("s_viewer_host"), self.verbose) {
             (true, true) => LevelFilter::Debug,
             (true, false) | (false, true) => LevelFilter::Info,
             (false, false) => LevelFilter::Error,

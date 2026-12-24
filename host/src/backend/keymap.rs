@@ -102,7 +102,7 @@ fn layout(chars: &[char]) -> String {
          xkb_compat { include \"complete\" };\n\
          xkb_symbols {\n\
          include \"pc+us+inet(evdev)\"\n\
-         name[Group1] = \"SebViewer\";\n",
+         name[Group1] = \"S-viewer\";\n",
     );
     for ((key, _), c) in keys().zip(chars) {
         let cp = u32::from(*c);
@@ -115,7 +115,7 @@ fn layout(chars: &[char]) -> String {
 pub fn to_fd(text: &str) -> Result<OwnedFd> {
     // SAFETY: a plain system call with a valid name; the descriptor is checked and owned at once.
     let fd = unsafe {
-        let fd = libc::memfd_create(c"sebviewer-keymap".as_ptr(), libc::MFD_CLOEXEC | libc::MFD_ALLOW_SEALING);
+        let fd = libc::memfd_create(c"s-viewer-keymap".as_ptr(), libc::MFD_CLOEXEC | libc::MFD_ALLOW_SEALING);
         if fd < 0 {
             bail!("memfd_create: {}", std::io::Error::last_os_error());
         }

@@ -6,29 +6,30 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val keystorePath: String? = System.getenv("SEBVIEWER_KEYSTORE")
+val keystorePath: String? = System.getenv("S_VIEWER_KEYSTORE")
 val hasReleaseKeystore = keystorePath != null && File(keystorePath).exists()
 
 android {
-    namespace = "com.sebparoc.sebviewer"
+    namespace = "com.sebparoc.sviewer"
     compileSdk = 35
 
     defaultConfig {
+        // from before it was called S-viewer: with another id an update would be a second app, without the saved PCs
         applicationId = "com.sebparoc.sebviewer"
         minSdk = 26
         targetSdk = 35
-        versionCode = (project.findProperty("sebviewerVersionCode") as String).toInt()
-        versionName = project.findProperty("sebviewerVersionName") as String
+        versionCode = (project.findProperty("viewerVersionCode") as String).toInt()
+        versionName = project.findProperty("viewerVersionName") as String
     }
 
     signingConfigs {
         if (hasReleaseKeystore) {
             create("release") {
                 storeFile = File(keystorePath!!)
-                storePassword = System.getenv("SEBVIEWER_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("SEBVIEWER_KEY_ALIAS") ?: "sebviewer"
-                keyPassword = System.getenv("SEBVIEWER_KEY_PASSWORD")
-                    ?: System.getenv("SEBVIEWER_KEYSTORE_PASSWORD")
+                storePassword = System.getenv("S_VIEWER_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("S_VIEWER_KEY_ALIAS") ?: "sebviewer"
+                keyPassword = System.getenv("S_VIEWER_KEY_PASSWORD")
+                    ?: System.getenv("S_VIEWER_KEYSTORE_PASSWORD")
             }
         }
     }
@@ -64,4 +65,6 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
 
     testImplementation("junit:junit:4.13.2")
+    // the unit tests run without Android, whose own org.json only throws there
+    testImplementation("org.json:json:20240303")
 }

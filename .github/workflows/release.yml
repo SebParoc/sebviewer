@@ -35,8 +35,8 @@ jobs:
           sed -i "s/^version = .*/version = \"${GITHUB_REF_NAME#v}\"/" Cargo.toml
           cargo update --workspace
           cargo build --release --locked
-          NAME=sebviewer-host-linux-${{ matrix.arch }}
-          mkdir -p out && cp target/release/sebviewer-host "out/$NAME"
+          NAME=s-viewer-host-linux-${{ matrix.arch }}
+          mkdir -p out && cp target/release/s-viewer-host "out/$NAME"
           "out/$NAME" --version
           (cd out && sha256sum "$NAME" > "$NAME.sha256")
       - uses: actions/upload-artifact@v4
@@ -73,7 +73,7 @@ jobs:
         run: |
           if [ -n "$KEYSTORE_B64" ]; then
             echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
-            echo "SEBVIEWER_KEYSTORE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+            echo "S_VIEWER_KEYSTORE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
           else
             echo "::warning::No signing key configured, APK will be debug-signed"
           fi
@@ -81,13 +81,13 @@ jobs:
       - name: Build APK
         working-directory: android
         env:
-          SEBVIEWER_KEYSTORE_PASSWORD: ${{ secrets.SEBVIEWER_KEYSTORE_PASSWORD }}
-          SEBVIEWER_KEY_ALIAS: sebviewer
+          S_VIEWER_KEYSTORE_PASSWORD: ${{ secrets.SEBVIEWER_KEYSTORE_PASSWORD }}
+          S_VIEWER_KEY_ALIAS: sebviewer
         run: |
           gradle assembleRelease --no-daemon \
-            -PsebviewerVersionName=${{ steps.ver.outputs.version }} \
-            -PsebviewerVersionCode=${{ steps.ver.outputs.code }}
-          cp app/build/outputs/apk/release/app-release.apk "../SebViewer-${{ steps.ver.outputs.version }}.apk"
+            -PviewerVersionName=${{ steps.ver.outputs.version }} \
+            -PviewerVersionCode=${{ steps.ver.outputs.code }}
+          cp app/build/outputs/apk/release/app-release.apk "../S-viewer-${{ steps.ver.outputs.version }}.apk"
 
       - uses: actions/download-artifact@v4
         with:
@@ -99,18 +99,18 @@ jobs:
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
-          name: SebViewer ${{ steps.ver.outputs.version }}
+          name: S-viewer ${{ steps.ver.outputs.version }}
           generate_release_notes: true
           body: |
             ## Install
-            **Android:** download `SebViewer-${{ steps.ver.outputs.version }}.apk` below and open it.
+            **Android:** download `S-viewer-${{ steps.ver.outputs.version }}.apk` below and open it.
 
             **Linux PC:**
             ```bash
             curl -fsSL https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/install-host.sh | bash
-            sebviewer-host
+            s-viewer-host
             ```
           files: |
-            SebViewer-${{ steps.ver.outputs.version }}.apk
+            S-viewer-${{ steps.ver.outputs.version }}.apk
             out/*
             install-host.sh

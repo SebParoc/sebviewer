@@ -1,29 +1,32 @@
 #!/usr/bin/env bash
-# Installs (or updates) sebviewer-host as ~/.local/bin/sebviewer-host.  Usage:
-#   curl -fsSL https://github.com/SebParoc/sebviewer/releases/latest/download/install-host.sh | bash
-# Set SEBVIEWER_VERSION=0.9.0 to pin a version (0.9.0 or newer).
+# Installs (or updates) s-viewer-host as ~/.local/bin/s-viewer-host.  Usage:
+#   curl -fsSL https://github.com/SebParoc/s-viewer/releases/latest/download/install-host.sh | bash
+# Set S_VIEWER_VERSION=0.9.0 to pin a version (0.9.0 or newer).
 set -euo pipefail
 
-REPO="${SEBVIEWER_REPO:-SebParoc/sebviewer}"
+REPO="${S_VIEWER_REPO:-SebParoc/s-viewer}"
 BIN="$HOME/.local/bin"
-EXE="$BIN/sebviewer-host"
-OLD="${SEBVIEWER_DIR:-$HOME/.local/share/sebviewer}/venv"   # the Python host, up to 0.8
-UNIT="$HOME/.config/systemd/user/sebviewer-host.service"
+EXE="$BIN/s-viewer-host"
+# Up to 0.10 it was called sebviewer-host, and up to 0.8 it was in Python
+WAS="$BIN/sebviewer-host"
+OLD="${SEBVIEWER_DIR:-$HOME/.local/share/sebviewer}/venv"
+UNITS="$HOME/.config/systemd/user"
+APPS="$HOME/.local/share/applications"
 
 say() { printf '\033[1;36m%s\033[0m\n' "$*"; }
 die() { printf '\033[1;31m%s\033[0m\n' "$*" >&2; exit 1; }
 
 ARCH=$(uname -m)
 case "$ARCH" in x86_64|aarch64) ;; *) die "no build for $ARCH; build it from source: cargo install --path host" ;; esac
-if [ -n "${SEBVIEWER_VERSION:-}" ]; then
-  URL="https://github.com/$REPO/releases/download/v$SEBVIEWER_VERSION"
+if [ -n "${S_VIEWER_VERSION:-}" ]; then
+  URL="https://github.com/$REPO/releases/download/v$S_VIEWER_VERSION"
 else
   URL="https://github.com/$REPO/releases/latest/download"
 fi
-FILE="sebviewer-host-linux-$ARCH"
+FILE="s-viewer-host-linux-$ARCH"
 
 mkdir -p "$BIN"
-TMP=$(mktemp -d "$BIN/.sebviewer.XXXXXX")
+TMP=$(mktemp -d "$BIN/.s-viewer.XXXXXX")
 trap 'rm -rf "${TMP:?}"' EXIT
 say "Downloading $FILE"
 curl -fsSL -o "$TMP/$FILE" "$URL/$FILE"
@@ -39,34 +42,45 @@ if ! OUT=$("$TMP/$FILE" --version 2>&1); then
   esac
 fi
 mv -f "$TMP/$FILE" "$EXE"
-say "Installed sebviewer-host $OUT"
+say "Installed s-viewer-host $OUT"
 
-# Autostart that still points to the Python host
-if [ -f "$UNIT" ] && grep -qF "$OLD/bin/sebviewer-host" "$UNIT"; then
-  sed -i "s|$OLD/bin/sebviewer-host|$EXE|" "$UNIT"
+# The autostart from before, with the options it has
+if [ -f "$UNITS/sebviewer-host.service" ]; then
+  sed "s|$OLD/bin/sebviewer-host|$EXE|; s|$WAS|$EXE|; s|SebViewer|S-viewer|g" "$UNITS/sebviewer-host.service" > "$UNITS/s-viewer-host.service"
+  RUNS=$(systemctl --user is-active sebviewer-host.service 2>/dev/null || true)
+  STARTS=$(systemctl --user is-enabled sebviewer-host.service 2>/dev/null || true)
+  systemctl --user disable --now sebviewer-host.service 2>/dev/null || true
+  rm -f "$UNITS/sebviewer-host.service"
   systemctl --user daemon-reload || true
-  say "Autostart now uses the new host"
-fi
-if systemctl --user is-active --quiet sebviewer-host.service 2>/dev/null; then
-  systemctl --user restart sebviewer-host.service
+  [ "$STARTS" != enabled ] || systemctl --user enable s-viewer-host.service 2>/dev/null || true
+  [ "$RUNS" != active ] || systemctl --user start s-viewer-host.service || true
+  say "Autostart now uses s-viewer-host"
+elif systemctl --user is-active --quiet s-viewer-host.service 2>/dev/null; then
+  systemctl --user restart s-viewer-host.service
   say "Restarted the running service"
+fi
+# The old command goes on working, for whatever still calls it: Claude's settings, scripts
+if [ -e "$WAS" ] || [ -L "$WAS" ]; then
+  ln -sfn s-viewer-host "$WAS"
+  rm -f "$APPS/sebviewer-host.desktop"
+  say "It was called sebviewer-host; that command still works"
 fi
 if [ -f "$OLD/pyvenv.cfg" ]; then
   rm -rf "${OLD:?}"
   say "Removed the old Python host (your PIN and settings stay)"
 fi
 
-mkdir -p "$HOME/.local/share/applications"
-cat > "$HOME/.local/share/applications/sebviewer-host.desktop" <<DESKTOP
+mkdir -p "$APPS"
+cat > "$APPS/s-viewer-host.desktop" <<DESKTOP
 [Desktop Entry]
 Type=Application
-Name=SebViewer Host
-Comment=Control this PC from the SebViewer Android app
+Name=S-viewer Host
+Comment=Control this PC from the S-viewer Android app
 Exec=$EXE
 Terminal=true
 Categories=Network;RemoteAccess;
 DESKTOP
 
 case ":$PATH:" in *":$BIN:"*) ;; *) say "Note: add $BIN to your PATH";; esac
-say "Done. Start it with:  sebviewer-host"
-say "Autostart at login:   sebviewer-host --install-service"
+say "Done. Start it with:  s-viewer-host"
+say "Autostart at login:   s-viewer-host --install-service"

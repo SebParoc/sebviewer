@@ -1,11 +1,11 @@
 [package]
-name = "sebviewer-host"
-version = "0.10.0"
+name = "s-viewer-host"
+version = "0.11.0"
 edition = "2024"
 rust-version = "1.95"
-description = "SebViewer host: control this Linux PC from the SebViewer Android app"
+description = "S-viewer host: control this Linux PC from the S-viewer Android app"
 license = "MIT"
-repository = "https://github.com/SebParoc/sebviewer"
+repository = "https://github.com/SebParoc/s-viewer"
 publish = false
 
 [features]
@@ -27,7 +27,7 @@ mdns-sd = "0.23"
 pipewire = "0.10"
 rayon = "1"
 serde_json = { version = "1", features = ["preserve_order"] }
-tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time", "sync", "signal", "io-util"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time", "sync", "signal", "io-util", "process"] }
 tokio-tungstenite = "0.30"
 turbojpeg = { version = "1.6", default-features = false, features = ["cmake", "pkg-config", "require-simd"] }
 x11rb = { version = "0.13", features = ["xtest", "xfixes"] }

@@ -1,4 +1,4 @@
-//! SebViewer host: lets the SebViewer Android app see and control this PC.
+//! S-viewer host: lets the S-viewer Android app see and control this PC.
 
 use std::process::ExitCode;
 use std::sync::Arc;
@@ -24,14 +24,15 @@ mod net;
 mod server;
 mod service;
 mod stream;
+mod term;
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
-/// Let the SebViewer Android app control this PC.
+/// Let the S-viewer Android app control this PC.
 #[derive(Parser)]
-#[command(name = "sebviewer-host")]
+#[command(name = "s-viewer-host")]
 struct Args {
-    #[arg(long, env = "SEBVIEWER_PORT", default_value_t = 7788)]
+    #[arg(long, env = "S_VIEWER_PORT", default_value_t = 7788)]
     port: u16,
     /// Address to listen on (default: all)
     #[arg(long, default_value = "0.0.0.0", hide_default_value = true)]
@@ -71,7 +72,7 @@ struct Args {
     #[arg(long)]
     uninstall_service: bool,
     /// Give Claude this PC's screen, mouse and keyboard through the running host. For Claude Code:
-    /// claude mcp add --scope user sebviewer -- sebviewer-host --mcp
+    /// claude mcp add --scope user s-viewer -- s-viewer-host --mcp
     #[arg(long, verbatim_doc_comment)]
     mcp: bool,
     #[arg(short, long)]
@@ -84,7 +85,7 @@ impl Args {
     /// The options a service should run with: those that aren't the default. The PIN itself goes
     /// to the config file, which only the user can read.
     fn for_service(&self) -> Vec<String> {
-        let default = Args::parse_from(["sebviewer-host"]);
+        let default = Args::parse_from(["s-viewer-host"]);
         let mut v = vec!["--port".to_owned(), self.port.to_string()];
         let mut add = |changed: bool, name: &str, value: String| {
             if changed {
@@ -109,7 +110,7 @@ impl Args {
 }
 
 fn pin_wanted(args: &Args) -> bool {
-    args.require_pin || std::env::var("SEBVIEWER_REQUIRE_PIN").is_ok_and(|v| !v.is_empty())
+    args.require_pin || std::env::var("S_VIEWER_REQUIRE_PIN").is_ok_and(|v| !v.is_empty())
 }
 
 fn valid_pin(pin: &str) -> bool {
@@ -122,7 +123,7 @@ fn hostname() -> String {
 
 fn print_banner(port: u16, pin: Option<&str>, hostname: &str) {
     let line = "=".repeat(56);
-    println!("{line}\n  SebViewer host {VERSION} on {hostname}\n{line}");
+    println!("{line}\n  S-viewer host {VERSION} on {hostname}\n{line}");
     println!("  PIN : {}", pin.unwrap_or("not required (run with --require-pin to enable)"));
     println!("  Port: {port}\n  On this network:");
     for (name, addr) in net::lan_ipv4() {
@@ -137,7 +138,7 @@ fn print_banner(port: u16, pin: Option<&str>, hostname: &str) {
     } else {
         println!("  From other networks: install Tailscale on PC and phone (tailscale.com/download)");
     }
-    println!("  Open the SebViewer app, pick this PC (or type an address) and connect.\n{line}");
+    println!("  Open the S-viewer app, pick this PC (or type an address) and connect.\n{line}");
 }
 
 fn main() -> ExitCode {
@@ -157,6 +158,7 @@ fn run(args: &Args) -> Result<ExitCode> {
         println!("{VERSION}");
         return Ok(ExitCode::SUCCESS);
     }
+    config::move_old();
     if args.mcp {
         mcp::run(args.port)?;
         return Ok(ExitCode::SUCCESS);
@@ -211,7 +213,7 @@ fn serve(args: &Args, pin: Option<String>) -> Result<ExitCode> {
     let rt = tokio::runtime::Builder::new_multi_thread().worker_threads(2).enable_all().build()?;
     let listener = rt
         .block_on(TcpListener::bind((args.bind.as_str(), args.port)))
-        .with_context(|| format!("can't listen on {}:{} (is sebviewer-host already running?)", args.bind, args.port))?;
+        .with_context(|| format!("can't listen on {}:{} (is s-viewer-host already running?)", args.bind, args.port))?;
 
     let backend = backend::create(args.backend, rt.handle())?;
     if let Err(e) = backend.start() {

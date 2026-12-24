@@ -42,6 +42,7 @@ const SILENCE: Duration = Duration::from_secs(6);
 const MAX_MESSAGE: usize = 1 << 20;
 const MAX_FIRST_MESSAGE: usize = 4096;
 const MAX_CLIENTS: usize = 8;
+const MAX_TERMINALS: usize = 8;
 const MAX_PENDING: usize = 32;
 const MAX_PENDING_PER_ADDRESS: usize = 8;
 const MAX_SCROLL: i64 = 50;
@@ -66,6 +67,8 @@ pub struct Server {
     pending: Arc<Mutex<HashMap<IpAddr, usize>>>,
     restarting: Mutex<()>,
     next_id: AtomicU64,
+    /// How many phones are in the terminal section (term.rs).
+    terminals: AtomicUsize,
 }
 
 /// Counts a connection that has not signed in yet.
@@ -103,6 +106,7 @@ impl Server {
             pending: Arc::default(),
             restarting: Mutex::default(),
             next_id: AtomicU64::new(1),
+            terminals: AtomicUsize::new(0),
         });
         let weak = Arc::downgrade(&server);
         backend.on_clipboard(Arc::new(move |text: String| {
@@ -201,6 +205,7 @@ impl Server {
     // ------------------------------------------------------------ sign-in
     async fn handle(self: Arc<Self>, tcp: TcpStream, ip: IpAddr, pending: Pending, stop: watch::Receiver<bool>) {
         let _ = tcp.set_nodelay(true);
+        let at = tcp.local_addr().ok().map(|a| a.ip());
         let deadline = tokio::time::Instant::now() + SIGN_IN_TIME;
         let config = WebSocketConfig::default()
             .read_buffer_size(16 << 10)
@@ -216,7 +221,16 @@ impl Server {
         let Some(auth) = first_message(&mut ws, deadline).await else {
             return refuse(ws, None).await;
         };
-        if let Some(pin) = &self.pin {
+        let terminal = auth.get("only").and_then(Value::as_str) == Some("term");
+        // A shell is more than the screen, which the lock screen protects while the user is away: from a network others are in
+        // too, it always takes the PIN.
+        let for_terminal = terminal && self.pin.is_none() && !at.is_some_and(net::on_tailscale);
+        let its_pin = if for_terminal { crate::config::get_or_create_pin().map(Some) } else { Ok(None) };
+        let its_pin = match its_pin {
+            Ok(pin) => pin,
+            Err(e) => return refuse(ws, Some(format!("the PC can't keep a PIN: {e:#}"))).await,
+        };
+        if let Some(pin) = self.pin.as_ref().or(its_pin.as_ref()) {
             let now = Instant::now();
             let locked = self.lockout.lock().unwrap().locked(ip, now);
             if let Some(secs) = locked {
@@ -224,12 +238,22 @@ impl Server {
                 return refuse(ws, Some(format!("too many attempts, wait {secs} s"))).await;
             }
             let given = auth.get("pin").and_then(as_text).unwrap_or_default();
+            if for_terminal && given.is_empty() {
+                log::info!("{ip} asks for the terminal, which takes the PIN (s-viewer-host --show-pin)");
+                return refuse(ws, Some("PIN needed for the terminal".into())).await;
+            }
             if !pin_matches(&given, pin) {
                 self.lockout.lock().unwrap().failed(ip, now);
                 log::warn!("Rejected connection from {ip} (bad PIN)");
                 return refuse(ws, Some("wrong PIN".into())).await;
             }
             self.lockout.lock().unwrap().succeeded(ip);
+        }
+        let name = auth.get("name").and_then(as_text).unwrap_or_else(|| "?".into());
+        let name: String = name.chars().filter(|c| !c.is_control()).take(40).collect();
+        if terminal {
+            drop(pending);
+            return self.terminal(ws, &name, ip, stop).await;
         }
         if self.clients.lock().unwrap().len() >= MAX_CLIENTS {
             log::warn!("Turned {ip} away: {MAX_CLIENTS} devices are connected");
@@ -240,11 +264,28 @@ impl Server {
             return refuse(ws, Some(format!("screen capture failed: {e:#}"))).await;
         }
         drop(pending);
-        let name = auth.get("name").and_then(as_text).unwrap_or_else(|| "?".into());
-        let name = name.chars().filter(|c| !c.is_control()).take(40).collect();
         // newer apps say that they keep the user's zoom when the picture's size changes
         let any_size = auth.get("any_size").is_some_and(truthy);
         self.session(ws, name, ip, any_size, stop).await;
+    }
+
+    /// A phone in the terminal section: S-term's panes instead of the screen.
+    async fn terminal(&self, ws: Ws, name: &str, ip: IpAddr, stop: watch::Receiver<bool>) {
+        struct Counted<'a>(&'a AtomicUsize);
+        impl Drop for Counted<'_> {
+            fn drop(&mut self) {
+                self.0.fetch_sub(1, Relaxed);
+            }
+        }
+        let others = self.terminals.fetch_add(1, Relaxed);
+        let _counted = Counted(&self.terminals);
+        if others >= MAX_TERMINALS {
+            return refuse(ws, Some("too many devices are connected to this PC".into())).await;
+        }
+        log::info!("{name} opened the terminal from {ip}");
+        let (w, h) = self.backend.size();
+        let hello = json!({"t": "hello", "w": w, "h": h, "name": self.hostname, "version": crate::VERSION, "term": 1});
+        crate::term::session(ws, name, hello, stop).await;
     }
 
     // ------------------------------------------------------------ session
